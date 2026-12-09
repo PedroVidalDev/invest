@@ -6,6 +6,7 @@ import java.time.LocalDateTime;
 import com.backend.invest.token.domain.ServiceType;
 import com.backend.invest.token.domain.Token;
 import com.backend.invest.token.domain.exception.InvalidTokenException;
+import com.backend.invest.token.domain.exception.TokenDeliveryException;
 import com.backend.invest.token.domain.exception.TokenAttemptsExceededException;
 import com.backend.invest.token.domain.exception.TokenExpiredException;
 import com.backend.invest.token.domain.exception.TokenNotFoundException;
@@ -14,6 +15,7 @@ import com.backend.invest.token.domain.port.in.CreateTokenUseCase;
 import com.backend.invest.token.domain.port.in.TokenQueryUseCase;
 import com.backend.invest.token.domain.port.in.VerifyTokenUseCase;
 import com.backend.invest.token.domain.port.in.command.CreateTokenCommand;
+import com.backend.invest.token.domain.port.out.TokenNotifierPort;
 import com.backend.invest.token.domain.port.out.TokenRepositoryPort;
 
 public class TokenService implements CreateTokenUseCase, TokenQueryUseCase, VerifyTokenUseCase {
@@ -23,9 +25,11 @@ public class TokenService implements CreateTokenUseCase, TokenQueryUseCase, Veri
   private static final SecureRandom RANDOM = new SecureRandom();
 
   private final TokenRepositoryPort repository;
+  private final TokenNotifierPort notifier;
 
-  public TokenService(TokenRepositoryPort repository) {
+  public TokenService(TokenRepositoryPort repository, TokenNotifierPort notifier) {
     this.repository = repository;
+    this.notifier = notifier;
   }
 
   /**
@@ -64,7 +68,18 @@ public class TokenService implements CreateTokenUseCase, TokenQueryUseCase, Veri
       now
     );
 
-    return repository.save(newToken);
+    Token saved = repository.save(newToken);
+
+    // If the code can't be delivered, drop it so the user isn't stuck in the
+    // resend cooldown without ever having received it.
+    try {
+      notifier.notify(saved);
+    } catch (RuntimeException e) {
+      repository.delete(saved.getId());
+      throw new TokenDeliveryException(command.userId(), e);
+    }
+
+    return saved;
   }
 
   @Override
