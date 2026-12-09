@@ -37,11 +37,6 @@ public class TokenRecoveryConfirmController {
         this.changePassword = changePassword;
     }
 
-    /**
-     * Every code failure (unknown email, no token, wrong code, expired, too many attempts)
-     * answers the same 400, so the endpoint can't be used to discover registered emails
-     * and never exposes the internal user id.
-     */
     @PostMapping("/recovery/confirm")
     public ResponseEntity<ErrorResponse> confirm(@RequestBody RecoveryConfirmRequest request) {
         if (request.newPassword() == null || request.newPassword().isBlank()) {

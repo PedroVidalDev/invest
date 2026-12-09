@@ -64,8 +64,6 @@ public class TokenService implements CreateTokenUseCase, TokenQueryUseCase, Veri
 
     Token saved = repository.save(newToken);
 
-    // If the code can't be delivered, drop it so the user isn't stuck in the
-    // resend cooldown without ever having received it.
     try {
       notifier.notify(saved);
     } catch (RuntimeException e) {

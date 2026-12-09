@@ -37,7 +37,6 @@ public class TokenRecoveryController {
             createToken.create(new CreateTokenCommand(user.getId(), ServiceType.RECOVERY));
         } catch (UserNotFoundException ignored) {
         } catch (TokenDeliveryException e) {
-            // Still 202, so a delivery failure doesn't reveal that the email exists
             log.error("Failed to deliver recovery token", e);
         }
 
