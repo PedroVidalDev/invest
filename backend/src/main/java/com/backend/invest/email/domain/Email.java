@@ -5,12 +5,14 @@ public class Email {
   private String code;
   private String to;
   private String name;
+  private long expiresInMinutes;
 
-  public Email(EmailType type, String code, String to, String name){
+  public Email(EmailType type, String code, String to, String name, long expiresInMinutes){
     this.type = type;
     this.code = code;
     this.to = to;
     this.name = name;
+    this.expiresInMinutes = expiresInMinutes;
   }
 
   public EmailType getType() {
@@ -27,5 +29,9 @@ public class Email {
 
   public String getName() {
     return this.name;
+  }
+
+  public long getExpiresInMinutes() {
+    return this.expiresInMinutes;
   }
 }

@@ -6,5 +6,6 @@ public record SendEmailCommand(
   EmailType type,
   String code,
   String to,
-  String name
+  String name,
+  long expiresInMinutes
 ){}

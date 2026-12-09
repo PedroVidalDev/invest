@@ -1,5 +1,7 @@
 package com.backend.invest.token.adapter.out.notification;
 
+import java.time.Duration;
+
 import org.springframework.stereotype.Component;
 
 import com.backend.invest.email.domain.EmailType;
@@ -29,7 +31,8 @@ public class EmailTokenNotifier implements TokenNotifierPort {
             toEmailType(token.getService()),
             token.getCode(),
             user.getEmail(),
-            user.getName()
+            user.getName(),
+            Duration.between(token.getCreatedAt(), token.getExpiresAt()).toMinutes()
         ));
     }
 
