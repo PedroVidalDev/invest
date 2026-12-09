@@ -8,17 +8,20 @@ import com.backend.invest.user.domain.User;
 import com.backend.invest.user.domain.exception.UserAlreadyExistsException;
 import com.backend.invest.user.domain.exception.UserInactiveException;
 import com.backend.invest.user.domain.exception.UserNotFoundException;
+import com.backend.invest.user.domain.port.in.ChangePasswordUseCase;
 import com.backend.invest.user.domain.port.in.CreateUserUseCase;
 import com.backend.invest.user.domain.port.in.DeleteUserUseCase;
 import com.backend.invest.user.domain.port.in.ToggleActiveUseCase;
 import com.backend.invest.user.domain.port.in.UpdateUserUseCase;
 import com.backend.invest.user.domain.port.in.UserQueryUseCase;
+import com.backend.invest.user.domain.port.in.VerifyUserUseCase;
 import com.backend.invest.user.domain.port.in.command.CreateUserCommand;
 import com.backend.invest.user.domain.port.in.command.UpdateUserCommand;
 import com.backend.invest.user.domain.port.out.UserRepositoryPort;
 
 public class UserService
-        implements CreateUserUseCase, UserQueryUseCase, UpdateUserUseCase, DeleteUserUseCase, ToggleActiveUseCase {
+        implements CreateUserUseCase, UserQueryUseCase, UpdateUserUseCase, DeleteUserUseCase, ToggleActiveUseCase,
+        VerifyUserUseCase, ChangePasswordUseCase {
     private final UserRepositoryPort repository;
 
     public UserService(UserRepositoryPort repository) {
@@ -107,6 +110,24 @@ public class UserService
         User user = getUserOrThrow(id);
 
         user.toggleActive();
+
+        return repository.save(user);
+    }
+
+    @Override
+    public User verify(String id) {
+        User user = getUserOrThrow(id);
+
+        user.verify();
+
+        return repository.save(user);
+    }
+
+    @Override
+    public User changePassword(String id, String newPassword) {
+        User user = getUserOrThrow(id);
+
+        user.changePassword(newPassword);
 
         return repository.save(user);
     }
