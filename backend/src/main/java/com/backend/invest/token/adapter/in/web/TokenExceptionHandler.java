@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.backend.invest.token.domain.exception.InvalidTokenException;
 import com.backend.invest.token.domain.exception.TokenAttemptsExceededException;
+import com.backend.invest.token.domain.exception.TokenDeliveryException;
 import com.backend.invest.token.domain.exception.TokenExpiredException;
 import com.backend.invest.token.domain.exception.TokenNotFoundException;
 import com.backend.invest.token.domain.exception.TokenResendCooldownException;
@@ -42,6 +43,12 @@ public class TokenExceptionHandler {
     @ExceptionHandler(TokenResendCooldownException.class)
     public ResponseEntity<ErrorResponse> handleResendCooldown(TokenResendCooldownException e) {
         return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .body(new ErrorResponse(e.getMessage()));
+    }
+
+    @ExceptionHandler(TokenDeliveryException.class)
+    public ResponseEntity<ErrorResponse> handleDelivery(TokenDeliveryException e) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
                 .body(new ErrorResponse(e.getMessage()));
     }
 }

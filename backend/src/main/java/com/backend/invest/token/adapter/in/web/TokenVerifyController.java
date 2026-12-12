@@ -25,8 +25,6 @@ public class TokenVerifyController {
 
     @PostMapping("/verify")
     public ResponseEntity<?> verify(@RequestBody VerifyTokenRequest request) {
-        // Recovery codes are consumed only by /token/recovery/confirm, which also sets the new password.
-        // Accepting them here would burn the code without changing anything.
         if (request.service() != ServiceType.VERIFY) {
             return ResponseEntity.badRequest()
                     .body(new ErrorResponse("Use /token/recovery/confirm for recovery codes"));
