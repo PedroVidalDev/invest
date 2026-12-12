@@ -81,6 +81,16 @@ public class User {
             throw new UserInactiveException(this.id);
         }
 
-        this.verifiedAt = LocalDateTime.now(); 
+        this.verifiedAt = LocalDateTime.now();
+    }
+
+    // TODO: hash the password once the PasswordEncoder from the login PR is available
+    public void changePassword(String newPassword) {
+        if (!this.active) {
+            throw new UserInactiveException(this.id);
+        }
+
+        this.password = newPassword;
+        this.updatedAt = LocalDateTime.now();
     }
 }
