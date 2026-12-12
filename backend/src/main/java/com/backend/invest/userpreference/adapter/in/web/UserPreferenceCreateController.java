@@ -24,8 +24,9 @@ public class UserPreferenceCreateController {
   @PostMapping
   public ResponseEntity<UserPreferenceResponse> create(
       @RequestBody CreateUserPreferenceRequest request, @AuthenticationPrincipal String userId) {
-    return ResponseEntity.ok(UserPreferenceResponse
-        .from(createUserPreference.create(new CreateUserPreferenceCommand(userId,
-            request.displayCurrency(), request.language(), request.theme()))));
+    return ResponseEntity.ok(UserPreferenceResponse.from(createUserPreference
+        .create(new CreateUserPreferenceCommand(userId, request.userBinanceApiKey(),
+            request.userBinanceApiSecret(), request.displayCurrency(), request.language(),
+            request.theme()))));
   }
 }
