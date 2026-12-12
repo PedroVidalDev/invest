@@ -1,6 +1,7 @@
 package com.backend.invest.userAlert.adapter.in.web;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -21,9 +22,9 @@ public class UserAlertUpdateController {
   }
 
   @PutMapping("/{id}")
-  public ResponseEntity<UserAlertResponse> update(@PathVariable String id,
-      @RequestBody UpdateUserAlertRequest request) {
+  public ResponseEntity<UserAlertResponse> update(@AuthenticationPrincipal String userId,
+      @PathVariable String id, @RequestBody UpdateUserAlertRequest request) {
     return ResponseEntity
-        .ok(UserAlertResponse.from(updateUserAlert.update(id, request.toCommand())));
+        .ok(UserAlertResponse.from(updateUserAlert.update(id, userId, request.toCommand())));
   }
 }

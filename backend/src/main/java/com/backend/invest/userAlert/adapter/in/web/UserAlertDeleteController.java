@@ -1,6 +1,7 @@
 package com.backend.invest.userAlert.adapter.in.web;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -17,8 +18,8 @@ public class UserAlertDeleteController {
     this.deleteUserAlert = deleteUserAlert;
   }
 
-  @DeleteMapping("/{userId}/{instrumentId}")
-  public ResponseEntity<Void> delete(@PathVariable String userId,
+  @DeleteMapping("/{instrumentId}")
+  public ResponseEntity<Void> delete(@AuthenticationPrincipal String userId,
       @PathVariable String instrumentId) {
     deleteUserAlert.delete(userId, instrumentId);
 

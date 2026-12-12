@@ -28,6 +28,11 @@ public class OperationJpaRepository implements OperationRepositoryPort {
   }
 
   @Override
+  public Optional<Operation> findByIdAndUserId(String id, String userId) {
+    return springRepository.findByIdAndUserId(id, userId).map(OperationJpaEntity::toDomain);
+  }
+
+  @Override
   public List<Operation> findByUserId(String userId) {
     return springRepository.findByUserId(userId).stream().map(OperationJpaEntity::toDomain)
         .toList();

@@ -10,5 +10,7 @@ public interface OperationRepositoryPort {
 
   Optional<Operation> findById(String id);
 
+  Optional<Operation> findByIdAndUserId(String id, String userId);
+
   List<Operation> findByUserId(String userId);
 }

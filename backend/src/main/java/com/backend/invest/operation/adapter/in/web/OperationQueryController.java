@@ -24,9 +24,10 @@ public class OperationQueryController {
   }
 
   @GetMapping("/{id}")
-  public ResponseEntity<OperationResponse> get(@PathVariable String id) {
-    return operationQuery.findById(id).map(OperationResponse::from).map(ResponseEntity::ok)
-        .orElseGet(() -> ResponseEntity.notFound().build());
+  public ResponseEntity<OperationResponse> get(@AuthenticationPrincipal String userId,
+      @PathVariable String id) {
+    return operationQuery.findByIdAndUserId(id, userId).map(OperationResponse::from)
+        .map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
   }
 
   @GetMapping

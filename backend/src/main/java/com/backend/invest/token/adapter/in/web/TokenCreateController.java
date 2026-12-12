@@ -1,6 +1,7 @@
 package com.backend.invest.token.adapter.in.web;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -9,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.backend.invest.token.adapter.in.web.dto.CreateTokenRequest;
 import com.backend.invest.token.adapter.in.web.dto.TokenResponse;
 import com.backend.invest.token.domain.port.in.CreateTokenUseCase;
+import com.backend.invest.token.domain.port.in.command.CreateTokenCommand;
 import com.backend.invest.user.domain.port.in.UserQueryUseCase;
 
 @RestController
@@ -23,12 +25,14 @@ public class TokenCreateController {
     }
 
     @PostMapping
-    public ResponseEntity<TokenResponse> create(@RequestBody CreateTokenRequest request) {
-        userQuery.findById(request.userId());
+    public ResponseEntity<TokenResponse> create(
+            @AuthenticationPrincipal String userId,
+            @RequestBody CreateTokenRequest request) {
+        userQuery.findById(userId);
 
         return ResponseEntity.ok(
             TokenResponse.from(
-                createToken.create(request.toCommand())
+                createToken.create(new CreateTokenCommand(userId, request.service()))
             )
         );
     }

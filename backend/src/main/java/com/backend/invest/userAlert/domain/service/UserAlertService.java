@@ -57,9 +57,10 @@ public class UserAlertService implements CreateUserAlertUseCase, UserAlertQueryU
   }
 
   @Override
-  public UserAlert update(String id, UpdateUserAlertCommand command) {
+  public UserAlert update(String id, String userId, UpdateUserAlertCommand command) {
     UserAlert userAlert =
-        repository.findById(id).orElseThrow(() -> new UserAlertNotFoundException(id));
+        repository.findByIdAndUserId(id, userId)
+            .orElseThrow(() -> new UserAlertNotFoundException(id));
 
     UserAlert updatedUserAlert = new UserAlert(userAlert.getId(), userAlert.getUserId(),
         userAlert.getInstrumentId(), command.percent(), command.value(), command.condition(),

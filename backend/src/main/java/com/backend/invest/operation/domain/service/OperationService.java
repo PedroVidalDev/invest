@@ -33,6 +33,11 @@ public class OperationService implements CreateOperationUseCase, OperationQueryU
   }
 
   @Override
+  public Optional<Operation> findByIdAndUserId(String id, String userId) {
+    return repository.findByIdAndUserId(id, userId);
+  }
+
+  @Override
   public List<Operation> findByUserId(String userId) {
     return repository.findByUserId(userId);
   }

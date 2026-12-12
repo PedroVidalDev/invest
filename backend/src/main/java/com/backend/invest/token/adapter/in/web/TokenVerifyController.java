@@ -1,6 +1,7 @@
 package com.backend.invest.token.adapter.in.web;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -24,14 +25,16 @@ public class TokenVerifyController {
     }
 
     @PostMapping("/verify")
-    public ResponseEntity<?> verify(@RequestBody VerifyTokenRequest request) {
+    public ResponseEntity<?> verify(
+            @AuthenticationPrincipal String userId,
+            @RequestBody VerifyTokenRequest request) {
         if (request.service() != ServiceType.VERIFY) {
             return ResponseEntity.badRequest()
                     .body(new ErrorResponse("Use /token/recovery/confirm for recovery codes"));
         }
 
-        verifyToken.verifyToken(request.userId(), ServiceType.VERIFY, request.code());
-        verifyUser.verify(request.userId());
+        verifyToken.verifyToken(userId, ServiceType.VERIFY, request.code());
+        verifyUser.verify(userId);
 
         return ResponseEntity.noContent().build();
     }
