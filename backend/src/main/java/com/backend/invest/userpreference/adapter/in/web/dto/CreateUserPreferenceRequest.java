@@ -4,9 +4,6 @@ import com.backend.invest.userpreference.domain.DisplayCurrencyType;
 import com.backend.invest.userpreference.domain.LanguageType;
 import com.backend.invest.userpreference.domain.ThemeType;
 
-public record CreateUserPreferenceRequest(
-    DisplayCurrencyType displayCurrency,
-    LanguageType language,
-    ThemeType theme
-) {
+public record CreateUserPreferenceRequest(String userBinanceApiKey, String userBinanceApiSecret,
+    DisplayCurrencyType displayCurrency, LanguageType language, ThemeType theme) {
 }
