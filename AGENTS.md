@@ -99,32 +99,138 @@ Dependencies between layers are wired exclusively in `adapter/config/*BeanConfig
 
 ---
 
-## 4. Frontend — Component and Page Organization Pattern (`frontend/`)
+## 4. Frontend — Folder Architecture (`frontend/`)
 
-Next.js App Router entry points in `frontend/app/` (`page.tsx`, `layout.tsx`) must stay thin, delegating visual composition and logic to dedicated components.
+The frontend follows a clean, predictable top-level folder architecture under `frontend/` (resolved via the `@/*` path alias in `frontend/tsconfig.json`). Every concern lives in its own directory so routing, screens, shared UI, global state, access guards, API clients, and browser persistence stay strictly separated:
 
-Each screen/page (`frontend/screens/`) or shared domain component (`frontend/components/`) must be organized in its **own `PascalCase` folder** (e.g., `Dashboard/`, `Operations/`, `AlertFormModal/`), avoiding monolithic files that mix JSX, state, helper logic, constants, and subcomponents in the same `.tsx`. Use the `@/*` path alias configured in `frontend/tsconfig.json`.
+```text
+frontend/
+├── app/                                  # Next.js App Router entry points (thin route shells only)
+│   ├── globals.css                       # Tailwind CSS v4 @theme tokens and base styles
+│   ├── layout.tsx                        # Root layout and global context providers
+│   ├── page.tsx                          # Home route (delegates to screens/)
+│   ├── login/page.tsx                    # Public route -> <Login />
+│   └── dashboard/page.tsx                # Protected route -> <AuthGuard><Dashboard /></AuthGuard>
+├── screens/                              # Full screen/page modules (PascalCase fractal folders)
+│   ├── Login/
+│   │   ├── index.tsx
+│   │   ├── types.ts
+│   │   ├── helpers.ts
+│   │   └── components/
+│   │       ├── LoginForm/
+│   │       └── VerificationCodeForm/
+│   ├── Register/
+│   ├── Dashboard/
+│   ├── Operations/
+│   ├── Alerts/
+│   └── Account/
+├── components/                           # Shared UI primitives & cross-screen domain components
+│   ├── Button/
+│   │   ├── index.tsx
+│   │   ├── types.ts
+│   │   └── consts.ts
+│   ├── TextInput/
+│   ├── PageHeader/
+│   ├── ErrorBanner/
+│   ├── SuccessBanner/
+│   └── SectionDivider/
+├── contexts/                             # Global React Contexts (PascalCase folders)
+│   └── AuthContext/
+│       ├── index.tsx                     # createContext + useAuthContext() hook
+│       ├── provider.tsx                  # <AuthProvider> state & orchestration
+│       └── types.ts                      # Context, provider, and session types
+├── guards/                               # Client-side route/access guards (PascalCase folders)
+│   └── AuthGuard/
+│       ├── index.tsx                     # Redirects unauthenticated users to /login
+│       └── types.ts
+├── services/                             # HTTP client & typed API modules per backend domain
+│   ├── client.ts                         # Base HTTP client, auth header injection, error handling
+│   ├── auth.ts
+│   ├── user.ts
+│   ├── userPreference.ts
+│   ├── instrument.ts
+│   ├── userInstrument.ts
+│   ├── operation.ts
+│   ├── userAlert.ts
+│   ├── binance.ts
+│   └── token.ts
+├── storage/                              # Encapsulated browser storage helpers (localStorage/sessionStorage)
+│   └── authToken.ts                      # Namespaced keys (e.g. invest@token), save/get/remove/decode
+├── utils/                                # Shared pure utilities (currency, locale, date, formatting)
+└── public/                               # Static assets served as-is (images, icons, favicons)
+```
 
-### 4.1 File Structure at the Component Root
+### 4.1 Responsibility of Each Top-Level Folder
+
+- **`app/`**
+  - Contains Next.js App Router files (`layout.tsx`, `globals.css`, `<route>/page.tsx`) exclusively.
+  - Route `page.tsx` files must remain thin shells that render the corresponding screen from `screens/` (wrapped in a guard from `guards/` when authentication is required).
+  - **Never create a `frontend/pages/` folder:** Next.js reserves a root `pages/` directory for the legacy Pages Router and attempts to compile every `.ts`/`.tsx` file inside it (including `types.ts`, `helpers.ts`, `consts.ts`) as a route, breaking `npm run build`. Always place screen/page modules in `frontend/screens/`.
+- **`screens/`**
+  - Holds full-screen modules organized in `PascalCase` folders (`Login/`, `Register/`, `Dashboard/`, `Operations/`, `Alerts/`, `Account/`, etc.), each following the fractal structure in Section 5.
+  - Subcomponents exclusive to a single screen stay nested under `screens/<ScreenName>/components/`.
+- **`components/`**
+  - Holds reusable UI primitives (`Button/`, `TextInput/`, `ErrorBanner/`, `SuccessBanner/`, `PageHeader/`, `SectionDivider/`, etc.) and domain components shared across two or more screens.
+  - Shared components must never import from `screens/`.
+- **`contexts/`**
+  - Houses global React Contexts (`AuthContext/`, `ThemeContext/`, `PreferencesContext/`, etc.).
+  - Every context lives in its own `PascalCase` folder split into:
+    - `index.tsx` — creates the context and exports its `use<Name>Context()` hook (throwing an error if consumed outside the provider).
+    - `provider.tsx` — implements `<Name>Provider`, managing global state and coordinating with `services/` and `storage/`.
+    - `types.ts` — declares context value, provider props, and related contracts.
+- **`guards/`**
+  - Houses client-side route guards (`AuthGuard/`, `GuestGuard/`, etc.), each in a `PascalCase` folder with `index.tsx` and `types.ts`.
+  - Required because `output: 'export'` produces static assets where Next.js server middleware is unavailable.
+- **`services/`**
+  - Centralizes the HTTP client (`client.ts`) and typed API modules aligned with backend bounded contexts (`auth.ts`, `operation.ts`, `userAlert.ts`, `binance.ts`, etc.).
+  - Screens and components must never hardcode backend URLs or duplicate raw `fetch` logic inline.
+- **`storage/`**
+  - Encapsulates all `localStorage` / `sessionStorage` access behind typed functions and namespaced keys (e.g., `invest@token` in `storage/authToken.ts` exporting `saveAuthToken`, `getAuthToken`, `removeAuthToken`, `decodeAuthToken`).
+  - Guard browser storage safely for static prerendering (`typeof window !== 'undefined'`) and avoid raw `localStorage` calls inside `screens/` or `components/`.
+- **`utils/`**
+  - Shared, framework-agnostic pure utility functions (currency/number/date formatting, parsers, validation helpers).
+- **`public/`**
+  - Static assets (images, SVGs, favicons) referenced directly by path.
+
+### 4.2 Frontend Dependency Flow
+
+Keep imports flowing in a single direction to prevent circular dependencies and tight coupling:
+
+```text
+app/        ──►  guards/, contexts/ (providers), screens/
+screens/    ──►  components/, contexts/, services/, utils/
+guards/     ──►  contexts/
+contexts/   ──►  services/, storage/
+services/   ──►  storage/, utils/
+components/ ──►  utils/ (and other shared components/ only)
+```
+
+---
+
+## 5. Frontend — Component and Screen Organization Pattern (`frontend/`)
+
+Each screen (`frontend/screens/`) or shared component (`frontend/components/`) must be organized in its **own `PascalCase` folder** (e.g., `Dashboard/`, `Operations/`, `AlertFormModal/`, `Button/`), avoiding monolithic files that mix JSX, state, helper logic, constants, and subcomponents in the same `.tsx`. Prefer named exports (`export const Button = ...`) for screens, components, contexts, and guards, reserving `export default` for Next.js `app/` route files (`page.tsx`, `layout.tsx`).
+
+### 5.1 File Structure at the Component Root
 
 Inside the component folder, each responsibility is isolated in a standardized file or subfolder (create only the files needed for that scope):
 
 - **`index.tsx`** — **Presentation and composition:** contains the visual structure (JSX) and direct orchestration of subcomponents, consuming state and actions from `hooks/` (or keeping a few simple local states/small effects inline when a dedicated hook is not warranted).
 - **`types.ts`** — **Types and contracts:** declares `Props` interfaces/types, hook return contracts, and data structures specific to that scope.
-- **`consts.ts`** — **Constants:** stores static values, fixed configurations, options, labels, and immutable mappings.
-- **`helpers.ts`** — **Pure helper functions:** holds data transformations, formatting, filters, and calculations without side effects or React lifecycle dependencies.
+- **`consts.ts`** — **Constants:** stores static values, fixed configurations, Tailwind variant class maps, options, labels, and immutable mappings.
+- **`helpers.ts`** — **Pure helper functions:** holds data transformations, error formatting, validations, filters, and calculations without side effects or React lifecycle dependencies.
 - **`hooks/`** — **Custom hooks (`useComponentName.ts` or `.tsx`):** encapsulates non-trivial state (`useState`, `useReducer`), effects (`useEffect`), routing, and API service calls (`frontend/services/`), exposing a clean, typed interface to `index.tsx`. Do **not** create a dedicated hook just for a few simple local states or small `useEffect`s — keep those directly in `index.tsx` to avoid unnecessary indirection.
 - **`<component-name>.test.tsx` (or `tests/`)** — **Tests:** a single test file lives at the component root; multiple `.test.ts` / `.test.tsx` files are grouped inside `tests/` at that component's root.
 - **`components/`** — **Internal subcomponents:** holds child components used exclusively by the parent component.
 
-### 4.2 Fractal Structure in `components/`
+### 5.2 Fractal Structure in `components/`
 
 Every subcomponent inside `components/` follows **the exact same structure** as the main component, ensuring predictability at any depth:
 
 - Each subcomponent has its own `PascalCase` folder inside `components/` with its `index.tsx` and, as needed, its own `types.ts`, `consts.ts`, `helpers.ts`, `hooks/`, and even a nested `components/` subfolder when it has exclusive children.
 - A subcomponent only lives in the `components/` folder of the parent that actually renders it (e.g., a modal exclusive to one screen lives in that screen's `components/`, not in another route).
 
-### 4.3 Example Directory Tree
+### 5.3 Example Component Directory Tree
 
 ```text
 ComponentName/
@@ -157,25 +263,20 @@ ComponentName/
                 └── helpers.ts
 ```
 
-### 4.4 Cohesion and Maintenance Rules (Frontend)
+### 5.4 Cohesion and Maintenance Rules (Frontend)
 
 1. **Single responsibility per file:** `index.tsx` must not declare loose utility functions, long configuration constants, or multiple components in the same file. Small, self-contained local UI state or tiny `useEffect`s may stay in `index.tsx`; extract to `hooks/` only when state, effects, or service orchestration meaningfully grow.
 2. **Avoid over-componentizing:** do not extract trivial UI elements (such as a simple button or small static block) into separate components/folders just for the sake of splitting. Extract a component when it is **reused** or when it encapsulates **substantial self-contained logic or visual complexity** that would clutter the parent `index.tsx` and make debugging harder.
 3. **Zero dead exports:** only export what is actually consumed by other files in the folder or externally.
 4. **Scope locality:** types, constants, helpers, hooks, and subcomponents stay as close as possible to where they are used; only promote them to the parent folder when shared among siblings.
-5. **Global vs. local scope:** components shared across more than one screen live in `frontend/components/`, API clients live in `frontend/services/`, and shared pure utilities live in `frontend/utils/` — never loose inside a specific screen or route.
+5. **Global vs. local scope:** shared UI lives in `frontend/components/`, global state in `frontend/contexts/`, route protection in `frontend/guards/`, API clients in `frontend/services/`, browser persistence in `frontend/storage/`, and shared pure utilities in `frontend/utils/` — never loose inside a specific screen or route.
 6. **Legacy code:** older files that deviate from this standard should be progressively aligned when modified, without rewriting files unrelated to the task.
 
-### 4.5 Invest-Specific Conventions (Frontend)
+### 5.5 Invest-Specific Conventions (Frontend)
 
 - **Theme and Visuals (`frontend/app/globals.css`):**
   - Use Tailwind CSS v4 with the semantic `@theme` tokens defined in `frontend/app/globals.css` (`primary`, `hover`, `infobg`, `dark`, `secondary`, `background`, `success`, `success-bg`, `success-highlight`, `warning`, `warning-highlight`, `warning-bg`, `error`, `error-bg`, `font-sans`).
   - Avoid hardcoding arbitrary hex colors outside `@theme` tokens, and keep components compatible with both **Light** and **Dark** themes (aligned with backend `ThemeType`).
   - Prioritize clean, high-readability financial surfaces, reserving semantic status colors (`success`, `warning`, `error`) for gains/losses, alerts, and operational feedback.
-- **Internationalization and Currency Formatting:**
-  - Design UI copy and value formatting to respect user preferences (`LanguageType`: `PT_BR`, `EN_US`, `DE_DE`, `EN_GB`, `ZH_CN`; `DisplayCurrencyType`: `BRL`, `USD`, `EUR`, `GBP`, `CNY`). Avoid hardcoding currency symbols or locale-specific number/date formats inline.
-- **Static Export Compatibility (`frontend/next.config.ts`):**
-  - The app builds with `output: 'export'` (packaged as static assets in CI). Do **not** use Next.js server-runtime features incompatible with static export (e.g., Route Handlers, Server Actions, dynamic SSR without `generateStaticParams`, or unconfigured `next/image` optimization).
-  - Add `'use client'` explicitly to components and hooks that use React state, effects, browser APIs, or event handlers.
 - **Formatting and Linting (`.prettierrc.json`, `frontend/eslint.config.mjs`):**
   - Follow the project's Prettier/ESLint rules: single quotes (`'` in TS and JSX), no semicolons, trailing commas (`all`), 80-character print width, 2-space indentation, and zero ESLint warnings (`--max-warnings=0`).
