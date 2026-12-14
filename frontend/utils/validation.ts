@@ -1,0 +1,9 @@
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+export const normalizeEmail = (email: string): string =>
+  email.trim().toLowerCase()
+
+export const isValidEmail = (email: string): boolean =>
+  EMAIL_PATTERN.test(normalizeEmail(email))
+
+export const MIN_PASSWORD_LENGTH = 8

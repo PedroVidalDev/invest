@@ -1,34 +1,132 @@
 @import "tailwindcss";
 
-@theme {
-  /* Colors */
-  --color-primary: #155EEF;
-  --color-hover: #004EEB;
-  --color-infobg: #DCE8FF;
-  --color-dark: #0F172A;
-  --color-secondary: #334155;
-  --color-background: #F8F4FC;
-
-  /* Success */
-  --color-success: #16A33A;
-  --color-success-bg: #DCFCE7;
-  --color-success-highlight: #22C55E;
-
-  /* Warning */
-  --color-warning: #F59E0B;
-  --color-warning-highlight: #FBBF24;
-  --color-warning-bg: #FEF3C7;
-
-  /* Error */
-  --color-error: #DC2626;
-  --color-error-bg: #FEE2E2;
-
-  /* Fonts */
-  --font-sans: "Inter", "Geist", sans-serif;
+:root {
+  --theme-canvas: #060d21;
+  --theme-canvas-top: #0d3282;
+  --theme-surface: #0d1a38;
+  --theme-surface-elevated: #14254c;
+  --theme-surface-input: #09132a;
+  --theme-border-subtle: #1f3666;
+  --theme-foreground: #f8fafc;
+  --theme-muted: #94a3b8;
+  --theme-subtle: #64748b;
+  --theme-error-surface: #2d1220;
+  --theme-error-text: #fca5a5;
+  --theme-success-surface: #0d2b24;
+  --theme-success-text: #6ee7b7;
+  --theme-shadow: 0 24px 64px -16px rgba(2, 6, 23, 0.72);
 }
 
+[data-theme='light'] {
+  --theme-canvas: #eff4ff;
+  --theme-canvas-top: #dce8ff;
+  --theme-surface: #ffffff;
+  --theme-surface-elevated: #f4f7ff;
+  --theme-surface-input: #f8faff;
+  --theme-border-subtle: #d4e0f7;
+  --theme-foreground: #0f172a;
+  --theme-muted: #475569;
+  --theme-subtle: #64748b;
+  --theme-error-surface: #fee2e2;
+  --theme-error-text: #b91c1c;
+  --theme-success-surface: #dcfce7;
+  --theme-success-text: #15803d;
+  --theme-shadow: 0 24px 60px -20px rgba(15, 23, 42, 0.14);
+}
+
+@theme inline {
+  /* Core Brand & Semantic Tokens */
+  --color-primary: #155eef;
+  --color-hover: #004eeb;
+  --color-infobg: #dce8ff;
+  --color-dark: #0f172a;
+  --color-secondary: #334155;
+  --color-background: #f8f4fc;
+
+  /* Success */
+  --color-success: #16a33a;
+  --color-success-bg: #dcfce7;
+  --color-success-highlight: #22c55e;
+  --color-accent-emerald: #10d876;
+
+  /* Warning */
+  --color-warning: #f59e0b;
+  --color-warning-highlight: #fbbf24;
+  --color-warning-bg: #fef3c7;
+
+  /* Error */
+  --color-error: #dc2626;
+  --color-error-bg: #fee2e2;
+
+  /* Portfolio Accents */
+  --color-accent-violet: #7c5cff;
+
+  /* Theme-Aware Layout & Surface Tokens */
+  --color-canvas: var(--theme-canvas);
+  --color-canvas-top: var(--theme-canvas-top);
+  --color-surface: var(--theme-surface);
+  --color-surface-elevated: var(--theme-surface-elevated);
+  --color-surface-input: var(--theme-surface-input);
+  --color-border-subtle: var(--theme-border-subtle);
+  --color-foreground: var(--theme-foreground);
+  --color-muted: var(--theme-muted);
+  --color-subtle: var(--theme-subtle);
+  --color-error-surface: var(--theme-error-surface);
+  --color-error-text: var(--theme-error-text);
+  --color-success-surface: var(--theme-success-surface);
+  --color-success-text: var(--theme-success-text);
+
+  /* Fonts */
+  --font-sans: var(--font-inter), 'Inter', 'Geist', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
 body {
   margin: 0;
   padding: 0;
-  box-sizing: border-box;
+  min-height: 100%;
+  background-color: var(--theme-canvas);
+  color: var(--theme-foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.bg-invest-canvas {
+  background-color: var(--theme-canvas);
+  background-image:
+    radial-gradient(
+      ellipse 80% 55% at 20% 0%,
+      color-mix(in srgb, var(--color-primary) 34%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 60% 45% at 88% 100%,
+      color-mix(in srgb, var(--color-primary) 22%, transparent),
+      transparent 68%
+    );
+}
+
+.bg-invest-hero {
+  background-color: #07122b;
+  background-image:
+    radial-gradient(
+      circle at 18% 14%,
+      rgba(21, 94, 239, 0.52),
+      transparent 52%
+    ),
+    radial-gradient(
+      circle at 86% 84%,
+      rgba(16, 216, 118, 0.16),
+      transparent 44%
+    ),
+    linear-gradient(155deg, #0c2e7a 0%, #081533 48%, #050c1f 100%);
+}
+
+.shadow-invest-card {
+  box-shadow: var(--theme-shadow);
 }
