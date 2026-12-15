@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Button } from '@/components/Button'
 import { ErrorBanner } from '@/components/ErrorBanner'
 import { IdleCashFundingField } from '@/components/IdleCashFundingField'
@@ -8,6 +8,9 @@ import { TextInput } from '@/components/TextInput'
 import { useLanguageContext } from '@/contexts/LanguageContext'
 import { formatMessage } from '@/i18n'
 import { getUnappliedCash } from '@/storage/demoCash'
+import { formatCurrencyBRL } from '@/utils/format'
+import { TickerAutocomplete } from './components/TickerAutocomplete'
+import { getCatalogByAssetKind } from './consts'
 import type { PositionLotModalProps } from './types'
 
 const parseNumeric = (raw: string): number =>
@@ -16,26 +19,34 @@ const parseNumeric = (raw: string): number =>
 export const PositionLotModal = ({
   isOpen,
   mode,
+  assetKind = 'stock',
   assetTicker = '',
   editingLot = null,
   onClose,
   onSave,
 }: PositionLotModalProps) => {
-  const { t } = useLanguageContext()
+  const { language, t } = useLanguageContext()
   const availableCash = getUnappliedCash()
+  const catalog = useMemo(() => getCatalogByAssetKind(assetKind), [assetKind])
 
   const [ticker, setTicker] = useState('')
-  const [name, setName] = useState('')
   const [quantity, setQuantity] = useState(
     editingLot ? String(editingLot.quantity) : '',
   )
   const [buyPrice, setBuyPrice] = useState(
     editingLot ? String(editingLot.buyPrice) : '',
   )
-  const [currentPrice, setCurrentPrice] = useState('')
   const [useIdleCash, setUseIdleCash] = useState(false)
   const [idleCashAmount, setIdleCashAmount] = useState('')
   const [error, setError] = useState<string | null>(null)
+
+  const matchedAsset = useMemo(() => {
+    const normalized = ticker.trim().toUpperCase()
+    if (!normalized) return null
+    return (
+      catalog.find((item) => item.ticker.toUpperCase() === normalized) ?? null
+    )
+  }, [catalog, ticker])
 
   useEffect(() => {
     if (!isOpen) return
@@ -82,6 +93,11 @@ export const PositionLotModal = ({
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
 
+    if (isAddAsset && !matchedAsset) {
+      setError(t.positions.formModal.validationInvalidTicker)
+      return
+    }
+
     const parsedQuantity = parseNumeric(quantity)
     const parsedBuyPrice = parseNumeric(buyPrice)
 
@@ -115,25 +131,11 @@ export const PositionLotModal = ({
       idleCashUsed = Math.min(parsedIdle, availableCash, totalCost)
     }
 
-    if (isAddAsset) {
-      const parsedCurrent = currentPrice.trim()
-        ? parseNumeric(currentPrice)
-        : parsedBuyPrice
-
-      if (
-        !ticker.trim() ||
-        !name.trim() ||
-        !Number.isFinite(parsedCurrent) ||
-        parsedCurrent <= 0
-      ) {
-        setError(t.positions.formModal.validationRequired)
-        return
-      }
-
+    if (isAddAsset && matchedAsset) {
       onSave({
-        ticker: ticker.trim().toUpperCase(),
-        name: name.trim(),
-        currentPrice: parsedCurrent,
+        ticker: matchedAsset.ticker,
+        name: matchedAsset.name,
+        currentPrice: matchedAsset.currentPrice,
         quantity: parsedQuantity,
         buyPrice: parsedBuyPrice,
         idleCashUsed,
@@ -208,26 +210,50 @@ export const PositionLotModal = ({
           {error && <ErrorBanner message={error} />}
 
           {isAddAsset && (
-            <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
-              <TextInput
-                label={t.positions.formModal.tickerLabel}
-                placeholder={t.positions.formModal.tickerPlaceholder}
+            <>
+              <TickerAutocomplete
                 value={ticker}
-                onChange={(event) => {
-                  setTicker(event.target.value)
+                options={catalog}
+                selectedAsset={matchedAsset}
+                onChange={(nextValue) => {
+                  setTicker(nextValue)
+                  setError(null)
+                }}
+                onSelect={(asset) => {
+                  setTicker(asset.ticker)
                   setError(null)
                 }}
               />
-              <TextInput
-                label={t.positions.formModal.nameLabel}
-                placeholder={t.positions.formModal.namePlaceholder}
-                value={name}
-                onChange={(event) => {
-                  setName(event.target.value)
-                  setError(null)
-                }}
-              />
-            </div>
+
+              {/* Auto-filled Read-Only Asset Name + Live Quote Indicator */}
+              <div className='flex flex-col gap-1.5'>
+                <div className='flex flex-wrap items-center justify-between gap-2'>
+                  <span className='text-foreground/90 text-xs font-medium tracking-wide'>
+                    {t.positions.formModal.nameLabel}
+                  </span>
+                  {matchedAsset && (
+                    <span className='bg-accent-emerald/15 text-accent-emerald rounded-full px-2.5 py-0.5 text-[11px] font-semibold tabular-nums'>
+                      {formatMessage(t.positions.formModal.externalQuoteBadge, {
+                        price: formatCurrencyBRL(
+                          matchedAsset.currentPrice,
+                          language,
+                        ),
+                      })}
+                    </span>
+                  )}
+                </div>
+
+                <input
+                  type='text'
+                  readOnly
+                  tabIndex={-1}
+                  aria-readonly='true'
+                  value={matchedAsset?.name ?? ''}
+                  placeholder={t.positions.formModal.nameAutoPlaceholder}
+                  className='bg-surface-elevated/60 border-border-subtle/80 text-foreground placeholder:text-subtle h-12 w-full cursor-not-allowed rounded-xl border px-3.5 text-base font-medium outline-none sm:text-sm'
+                />
+              </div>
+            </>
           )}
 
           <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
@@ -252,19 +278,6 @@ export const PositionLotModal = ({
               }}
             />
           </div>
-
-          {isAddAsset && (
-            <TextInput
-              label={t.positions.formModal.currentPriceLabel}
-              inputMode='decimal'
-              placeholder={t.positions.formModal.currentPricePlaceholder}
-              value={currentPrice}
-              onChange={(event) => {
-                setCurrentPrice(event.target.value)
-                setError(null)
-              }}
-            />
-          )}
 
           {!isEditLot && (
             <IdleCashFundingField

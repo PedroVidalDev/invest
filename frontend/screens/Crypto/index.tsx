@@ -139,6 +139,7 @@ export const Crypto = () => {
         key={isAddOpen ? 'add-crypto-open' : 'add-crypto-closed'}
         isOpen={isAddOpen}
         mode='add-asset'
+        assetKind='crypto'
         onClose={() => setIsAddOpen(false)}
         onSave={handleAddAsset}
       />

@@ -140,6 +140,7 @@ export const Stocks = () => {
         key={isAddOpen ? 'add-stock-open' : 'add-stock-closed'}
         isOpen={isAddOpen}
         mode='add-asset'
+        assetKind='stock'
         onClose={() => setIsAddOpen(false)}
         onSave={handleAddAsset}
       />
