@@ -13,8 +13,8 @@ export const APP_NAV_ITEMS: AppNavItem[] = [
   },
   {
     id: 'alerts',
+    href: '/alerts',
     mobileVisible: true,
-    comingSoon: true,
   },
   {
     id: 'operations',

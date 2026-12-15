@@ -3,14 +3,17 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { ActionMenuModal } from '@/components/ActionMenuModal'
+import { AlertFormModal } from '@/components/AlertFormModal'
 import { Button } from '@/components/Button'
 import { ConfirmActionModal } from '@/components/ConfirmActionModal'
 import { computePositionMetrics } from '@/components/PositionListTable/helpers'
 import type { PurchaseLot } from '@/components/PositionListTable/types'
 import { PositionLotModal } from '@/components/PositionLotModal'
 import { SellPositionModal } from '@/components/SellPositionModal'
+import { SuccessBanner } from '@/components/SuccessBanner'
 import { useLanguageContext } from '@/contexts/LanguageContext'
 import { formatMessage } from '@/i18n'
+import { upsertDemoAlert } from '@/storage/demoAlerts'
 import {
   formatCurrencyBRL,
   formatPercentSigned,
@@ -39,6 +42,10 @@ export const PositionDetailView = ({
   const [deleteLot, setDeleteLot] = useState<PurchaseLot | null>(null)
   const [isAddLotOpen, setIsAddLotOpen] = useState(false)
   const [editingLot, setEditingLot] = useState<PurchaseLot | null>(null)
+  const [isAlertModalOpen, setIsAlertModalOpen] = useState(false)
+  const [alertSavedMessage, setAlertSavedMessage] = useState<string | null>(
+    null,
+  )
 
   const badgeClass =
     accentVariant === 'emerald'
@@ -116,8 +123,13 @@ export const PositionDetailView = ({
             <span>{t.positions.addPurchaseButton}</span>
           </Button>
 
-          {/* Register Alert Button (UI-only for now) */}
-          <Button type='button' variant='primary' size='md'>
+          {/* Register Alert Button (reuses AlertFormModal prefilled for this asset) */}
+          <Button
+            type='button'
+            variant='primary'
+            size='md'
+            onClick={() => setIsAlertModalOpen(true)}
+          >
             <svg
               viewBox='0 0 24 24'
               fill='none'
@@ -136,6 +148,8 @@ export const PositionDetailView = ({
           </Button>
         </div>
       </div>
+
+      {alertSavedMessage && <SuccessBanner message={alertSavedMessage} />}
 
       {/* Asset Header Summary Card */}
       <section className='bg-surface/95 border-border-subtle shadow-invest-card rounded-3xl border p-6 backdrop-blur-xl'>
@@ -451,6 +465,29 @@ export const PositionDetailView = ({
             quantity: result.quantity,
             buyPrice: result.buyPrice,
           })
+        }}
+      />
+
+      {/* Reusable Alert Form Modal (Prefilled with asset type, ticker, and sell quantity) */}
+      <AlertFormModal
+        key={
+          isAlertModalOpen
+            ? `alert-prefill-${position.ticker}-${metrics.totalQuantity}`
+            : 'alert-prefill-closed'
+        }
+        isOpen={isAlertModalOpen}
+        prefill={{
+          assetKind,
+          ticker: position.ticker,
+          assetName: position.name,
+          sellQuantity: metrics.totalQuantity,
+        }}
+        onClose={() => setIsAlertModalOpen(false)}
+        onSave={(alert) => {
+          upsertDemoAlert(alert)
+          setAlertSavedMessage(
+            formatMessage(t.alerts.createdBanner, { ticker: alert.ticker }),
+          )
         }}
       />
     </div>
