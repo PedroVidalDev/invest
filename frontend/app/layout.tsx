@@ -11,6 +11,8 @@ const inter = Inter({
   display: 'swap',
 })
 
+const THEME_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem('invest@theme');var t=(s==='light'||s==='dark')?s:(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`
+
 export const metadata: Metadata = {
   title: 'Invest — Seu futuro financeiro começa agora',
   description:
@@ -21,7 +23,15 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang='pt-BR' data-theme='dark' className={inter.variable}>
+    <html
+      lang='pt-BR'
+      data-theme='dark'
+      suppressHydrationWarning
+      className={inter.variable}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className='bg-canvas text-foreground min-h-screen font-sans antialiased'>
         <ThemeProvider>
           <AuthProvider>{children}</AuthProvider>

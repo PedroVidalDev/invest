@@ -9,8 +9,22 @@ export const saveTheme = (theme: ThemeMode): void => {
   window.localStorage.setItem(THEME_STORAGE_KEY, theme)
 }
 
-export const getTheme = (): ThemeMode => {
-  if (!isBrowser()) return 'dark'
+export const getStoredTheme = (): ThemeMode | null => {
+  if (!isBrowser()) return null
   const stored = window.localStorage.getItem(THEME_STORAGE_KEY)
-  return stored === 'light' ? 'light' : 'dark'
+  if (stored === 'light' || stored === 'dark') {
+    return stored
+  }
+  return null
 }
+
+export const getSystemTheme = (): ThemeMode => {
+  if (!isBrowser() || typeof window.matchMedia !== 'function') {
+    return 'dark'
+  }
+  return window.matchMedia('(prefers-color-scheme: light)').matches
+    ? 'light'
+    : 'dark'
+}
+
+export const getTheme = (): ThemeMode => getStoredTheme() ?? getSystemTheme()

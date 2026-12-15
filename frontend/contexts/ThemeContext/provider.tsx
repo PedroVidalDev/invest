@@ -1,7 +1,12 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { getTheme, saveTheme, type ThemeMode } from '@/storage/theme'
+import {
+  getStoredTheme,
+  getTheme,
+  saveTheme,
+  type ThemeMode,
+} from '@/storage/theme'
 import { ThemeContext } from './index'
 import type { ThemeProviderProps } from './types'
 
@@ -14,14 +19,31 @@ export const ThemeProvider = ({ children }: ThemeProviderProps) => {
   const [theme, setThemeState] = useState<ThemeMode>('dark')
 
   useEffect(() => {
-    const stored = getTheme()
-    applyThemeAttribute(stored)
+    const resolved = getTheme()
+    applyThemeAttribute(resolved)
 
-    if (stored !== 'dark') {
-      const frame = window.requestAnimationFrame(() => {
-        setThemeState(stored)
-      })
+    const frame = window.requestAnimationFrame(() => {
+      setThemeState(resolved)
+    })
+
+    if (typeof window.matchMedia !== 'function') {
       return () => window.cancelAnimationFrame(frame)
+    }
+
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
+
+    const handleSystemThemeChange = (event: MediaQueryListEvent) => {
+      if (getStoredTheme() !== null) return
+      const next: ThemeMode = event.matches ? 'dark' : 'light'
+      applyThemeAttribute(next)
+      setThemeState(next)
+    }
+
+    mediaQuery.addEventListener('change', handleSystemThemeChange)
+
+    return () => {
+      window.cancelAnimationFrame(frame)
+      mediaQuery.removeEventListener('change', handleSystemThemeChange)
     }
   }, [])
 
