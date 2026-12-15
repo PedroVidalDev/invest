@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import { Inter } from 'next/font/google'
 import { AuthProvider } from '@/contexts/AuthContext/provider'
+import { LanguageProvider } from '@/contexts/LanguageContext/provider'
 import { ThemeProvider } from '@/contexts/ThemeContext/provider'
 import './globals.css'
 
@@ -34,7 +35,9 @@ export default function RootLayout({
       </head>
       <body className='bg-canvas text-foreground min-h-screen font-sans antialiased'>
         <ThemeProvider>
-          <AuthProvider>{children}</AuthProvider>
+          <LanguageProvider>
+            <AuthProvider>{children}</AuthProvider>
+          </LanguageProvider>
         </ThemeProvider>
       </body>
     </html>

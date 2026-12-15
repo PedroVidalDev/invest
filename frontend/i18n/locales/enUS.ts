@@ -1,0 +1,315 @@
+import type { TranslationDictionary } from '../types'
+
+export const enUS: TranslationDictionary = {
+  common: {
+    brandTagline: 'Your financial future starts now.',
+    showPassword: 'Show password',
+    hidePassword: 'Hide password',
+    loadingSession: 'Loading session',
+    checkingAccess: 'Checking access',
+    networkError:
+      'Unable to connect to the server. Check your connection and try again.',
+    unexpectedError: 'Unexpected error communicating with the server.',
+  },
+  theme: {
+    light: 'Light',
+    dark: 'Dark',
+    switchToLight: 'Switch to light theme',
+    switchToDark: 'Switch to dark theme',
+    appearanceLabel: 'Appearance',
+  },
+  language: {
+    label: 'Language',
+    switchAriaLabel: 'Select language',
+    ptShort: 'PT',
+    enShort: 'EN',
+    ptFull: 'Português (Brasil)',
+    enFull: 'English (US)',
+  },
+  nav: {
+    menuHeading: 'Menu',
+    primaryAriaLabel: 'Primary navigation',
+    mobileAriaLabel: 'Mobile navigation',
+    comingSoon: 'Soon',
+    personalPortfolio: 'Personal portfolio',
+    goToLogin: 'Go to login screen',
+    loginTitle: 'Login screen',
+    items: {
+      dashboard: 'Home',
+      investments: 'Investments',
+      portfolio: 'Portfolio',
+      operations: 'Operations',
+      alerts: 'Alerts',
+      profile: 'Profile',
+    },
+  },
+  authShell: {
+    badge: 'Smart wealth management',
+    heroTitle: 'Your financial future starts now.',
+    heroSubtitle:
+      'Centralize your investments, track real-time performance, and get price alerts at the right moment.',
+    copyright:
+      '© {year} Invest. Secure platform to track your financial growth.',
+    tabSwitcherAriaLabel: 'Switch between sign in and create account',
+    tabs: {
+      login: 'Sign in',
+      register: 'Create account',
+    },
+    footerSecurity: 'Protected connection · JWT authentication',
+    preview: {
+      totalBalance: 'Total balance',
+      monthlyGain: '+ R$ 8,532.17 (7.26%) this month',
+      trendingUp: 'Trending up',
+      myEquity: 'My portfolio',
+      assetClassesCount: '4 asset classes',
+      portfolioShare: '{share} of portfolio',
+      insightTitle: 'Your portfolio always balanced',
+      insightSubtitle:
+        'Monitor fixed income, stocks, REITs, and crypto with smart alerts.',
+      allTimeframe: 'ALL',
+      categories: {
+        fixedIncome: 'Fixed Income',
+        stocks: 'Stocks',
+        fiis: 'REITs (FIIs)',
+        crypto: 'Crypto',
+      },
+    },
+  },
+  verification: {
+    descriptionPrefix: 'We sent a 6-digit code to',
+    descriptionSuffix: 'Enter the code below to confirm your account.',
+    codeLabel: 'Verification code',
+    digitAriaLabel: 'Digit {index} of {total}',
+    confirmButton: 'Confirm email',
+    confirmingButton: 'Verifying code...',
+    resending: 'Resending code...',
+    resendCountdown: 'Resend code in {time}',
+    resendAction: "Didn't receive it? Resend code",
+    defaultSkipLabel: 'Verify later and go to dashboard',
+  },
+  login: {
+    steps: {
+      credentials: {
+        title: 'Welcome back',
+        subtitle: 'Access your portfolio and track your returns in real time.',
+      },
+      verify: {
+        title: 'Confirm your email',
+        subtitle: 'Complete the security check to unlock all account features.',
+      },
+      recovery: {
+        title: 'Reset password',
+        subtitle:
+          'We will send a temporary code to reset access to your account.',
+      },
+    },
+    form: {
+      emailLabel: 'Email',
+      emailPlaceholder: 'you@example.com',
+      passwordLabel: 'Password',
+      passwordPlaceholder: 'Enter your password',
+      forgotPassword: 'Forgot password?',
+      submitButton: 'Sign in to my account',
+      submittingButton: 'Signing in...',
+      noAccountPrompt: "Don't have an account yet?",
+      createAccountLink: 'Create a free account',
+    },
+    recovery: {
+      emailLabel: 'Registered email',
+      emailPlaceholder: 'you@example.com',
+      codeLabel: 'Recovery code (6 digits)',
+      codePlaceholder: '000000',
+      newPasswordLabel: 'New password',
+      newPasswordPlaceholder: 'At least {min} characters',
+      confirmPasswordLabel: 'Confirm new password',
+      confirmPasswordPlaceholder: 'Repeat the new password',
+      sendCodeButton: 'Send recovery code',
+      sendingCodeButton: 'Sending code...',
+      resetButton: 'Reset password',
+      resettingButton: 'Resetting password...',
+      backToLogin: 'Back to sign in',
+    },
+    messages: {
+      verificationSent: 'We sent a verification code to your email.',
+      verificationExisting:
+        'A recent code has already been sent to your email. Please check your inbox.',
+      verificationResent:
+        'New code sent successfully. Please check your email.',
+      recoverySent:
+        'If the email is registered, we sent a 6-digit code to reset your password.',
+      recoverySuccess:
+        'Password reset successfully! Sign in now with your new password.',
+    },
+    validation: {
+      emailRequired: 'Enter your email address.',
+      emailInvalid: 'Enter a valid email address.',
+      passwordRequired: 'Enter your password.',
+      codeInvalid: 'Enter the 6-digit code sent by email.',
+      newPasswordMin:
+        'The new password must be at least {min} characters long.',
+      passwordsMismatch: 'Passwords do not match.',
+    },
+    errors: {
+      invalidCredentials:
+        'Invalid email or password. Check your details and try again.',
+      accountInactive:
+        'Your account is inactive. Contact support to reactivate it.',
+      genericLogin: 'Unable to sign in. Please try again.',
+      tokenInvalid: 'Invalid code. Check the digits and try again.',
+      tokenNotFound: 'No active code found. Please request a new code.',
+      tokenExpired: 'This code has expired. Request a new code to continue.',
+      tokenRateLimit:
+        'Attempt limit or resend cooldown reached. Please wait before trying again.',
+      tokenDelivery:
+        'Unable to send the verification email right now. Please try again shortly.',
+      genericVerification: 'Error validating the verification code.',
+      recoveryInvalid:
+        'Invalid or expired code. Request a new code and try again.',
+      genericRecovery: 'Unable to complete password recovery.',
+    },
+  },
+  register: {
+    steps: {
+      form: {
+        title: 'Create your account',
+        subtitle:
+          'Start organizing your portfolio and tracking your wealth today.',
+      },
+      verify: {
+        title: 'Confirm your email',
+        subtitle: 'Enter the code sent to securely activate your account.',
+      },
+    },
+    form: {
+      nameLabel: 'Full name',
+      namePlaceholder: 'e.g. Natan Silva',
+      emailLabel: 'Email',
+      emailPlaceholder: 'you@example.com',
+      passwordLabel: 'Password',
+      passwordPlaceholder: 'At least {min} characters',
+      confirmPasswordLabel: 'Confirm password',
+      confirmPasswordPlaceholder: 'Repeat your password',
+      submitButton: 'Create my account',
+      submittingButton: 'Creating your account...',
+      hasAccountPrompt: 'Already have an account?',
+      loginLink: 'Sign in',
+    },
+    strength: {
+      label: 'Password strength',
+      weak: 'Weak',
+      fair: 'Fair',
+      good: 'Good',
+      strong: 'Strong',
+    },
+    messages: {
+      createdAndSent:
+        'Account created! We sent a 6-digit code to confirm your email.',
+      verificationResent:
+        'New code sent successfully. Please check your email.',
+    },
+    validation: {
+      nameRequired: 'Enter your full name.',
+      nameMin: 'Name must be at least 2 characters long.',
+      emailRequired: 'Enter your email address.',
+      emailInvalid: 'Enter a valid email address.',
+      passwordRequired: 'Create an access password.',
+      passwordMin: 'Password must be at least {min} characters long.',
+      confirmRequired: 'Confirm your password.',
+      passwordsMismatch: 'Passwords do not match.',
+    },
+    errors: {
+      emailExists:
+        'An account with this email already exists. Try signing in or resetting your password.',
+      genericRegister: 'Unable to create your account. Please try again.',
+      tokenInvalid: 'Invalid code. Check the digits and try again.',
+      tokenExpired: 'This code has expired. Please request a new code.',
+      tokenRateLimit:
+        'Please wait for the cooldown before requesting a new code.',
+      tokenDelivery:
+        'Your account was created, but we could not send the email right now. You can resend or continue to the dashboard.',
+      genericVerification: 'Error validating the verification code.',
+    },
+  },
+  dashboard: {
+    greeting: 'Hello, {name}',
+    realtimeBadge: 'Live market',
+    totalEquity: {
+      label: 'Total equity',
+      showValuesAria: 'Show values',
+      hideValuesAria: 'Hide values',
+      periodAriaLabel: 'Performance timeframe',
+      totalInvested: 'Total invested',
+      accumulatedProfit: 'Total profit',
+      showBreakdown: 'View equity by type',
+      hideBreakdown: 'Hide equity by type',
+      timeframes: {
+        '1D': { label: '1D', period: 'today' },
+        '1S': { label: '1W', period: 'this week' },
+        '1M': { label: '1M', period: 'this month' },
+        '3M': { label: '3M', period: 'in 3 months' },
+        '1A': { label: '1Y', period: 'in 12 months' },
+        TODOS: { label: 'ALL', period: 'all time' },
+      },
+    },
+    assetTypes: {
+      sectionAriaLabel: 'Equity split by asset class',
+      assetsCount: '{count} assets',
+      activeFilter: 'Filter active',
+      filterTable: 'Filter table →',
+      items: {
+        fixed_income: {
+          shortLabel: 'Fixed Income',
+          label: 'Fixed Income',
+          subtitle: 'Treasury Bonds · CDs',
+        },
+        stocks: {
+          shortLabel: 'Stocks',
+          label: 'Stocks (B3)',
+          subtitle: 'Equities · Growth',
+        },
+        fiis: {
+          shortLabel: 'REITs',
+          label: 'Real Estate Funds',
+          subtitle: 'Dividends · Passive income',
+        },
+        crypto: {
+          shortLabel: 'Crypto',
+          label: 'Cryptocurrencies',
+          subtitle: 'Digital assets · Innovation',
+        },
+      },
+    },
+    marketTable: {
+      sectionAriaLabel: 'Current asset prices',
+      title: 'Asset prices',
+      subtitle:
+        'Track current prices for top cryptocurrencies, stocks, REITs, and fixed income securities.',
+      assetSingular: 'asset',
+      assetPlural: 'assets',
+      filterByCategoryAria: 'Filter assets by type',
+      allFilter: 'All',
+      favoritesButton: 'Favorites',
+      emptyTitle: 'No assets match this filter',
+      emptyFavoritesDescription:
+        'Click the star next to any asset to add it to your favorites or clear the filter.',
+      emptyCategoryDescription:
+        'Try selecting another category to view available assets.',
+      clearFilters: 'Clear filters',
+      columns: {
+        favorite: 'Favorite',
+        asset: 'Asset',
+        type: 'Type',
+        currentPrice: 'Current price',
+        change24h: '24h change',
+        volume: 'Volume / Liquidity',
+        trend7d: 'Trend (7d)',
+      },
+      addFavoriteAria: 'Add {ticker} to favorites',
+      removeFavoriteAria: 'Remove {ticker} from favorites',
+      liquidityD0: 'T+0 Liquidity',
+      liquidityD1: 'T+1 Liquidity',
+      treasurySelicName: 'Treasury Selic 2029',
+      treasuryIpcaName: 'Treasury IPCA+ 2035',
+    },
+  },
+}
