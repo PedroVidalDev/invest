@@ -14,34 +14,36 @@ export const AuthShell = ({
   footer,
 }: AuthShellProps) => (
   <div className='bg-invest-canvas min-h-screen w-full'>
-    <div className='mx-auto grid min-h-screen w-full max-w-7xl grid-cols-1 lg:grid-cols-12'>
+    <div className='grid min-h-screen w-full grid-cols-1 lg:grid-cols-12'>
       {/* Left Brand & Portfolio Showcase Panel (Desktop) */}
-      <aside className='bg-invest-hero relative hidden flex-col justify-between overflow-hidden p-10 lg:col-span-6 lg:flex xl:col-span-6 xl:p-12'>
-        <div className='relative z-10 flex items-center justify-between'>
-          <BrandLogo inverted />
-          <span className='rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-medium text-white/80'>
-            Gestão patrimonial inteligente
-          </span>
-        </div>
-
-        <div className='relative z-10 my-8 flex flex-col gap-6'>
-          <div className='max-w-md'>
-            <h1 className='text-3xl leading-tight font-bold tracking-tight text-white xl:text-4xl'>
-              Seu futuro financeiro começa agora.
-            </h1>
-            <p className='mt-2.5 text-sm leading-relaxed text-white/70'>
-              Centralize seus investimentos, acompanhe a rentabilidade em tempo
-              real e receba alertas de preço no momento certo.
-            </p>
+      <aside className='bg-invest-hero relative hidden overflow-hidden border-r border-white/10 p-10 lg:col-span-6 lg:flex xl:p-14'>
+        <div className='relative z-10 mx-auto flex h-full w-full max-w-xl flex-col justify-between'>
+          <div className='flex items-center justify-between'>
+            <BrandLogo inverted />
+            <span className='rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-medium text-white/80'>
+              Gestão patrimonial inteligente
+            </span>
           </div>
 
-          <PortfolioPreview />
-        </div>
+          <div className='my-8 flex flex-col gap-6'>
+            <div className='max-w-md'>
+              <h1 className='text-3xl leading-tight font-bold tracking-tight text-white xl:text-4xl'>
+                Seu futuro financeiro começa agora.
+              </h1>
+              <p className='mt-2.5 text-sm leading-relaxed text-white/70'>
+                Centralize seus investimentos, acompanhe a rentabilidade em
+                tempo real e receba alertas de preço no momento certo.
+              </p>
+            </div>
 
-        <p className='relative z-10 text-xs text-white/45'>
-          © {new Date().getFullYear()} Invest. Plataforma segura para acompanhar
-          sua evolução financeira.
-        </p>
+            <PortfolioPreview />
+          </div>
+
+          <p className='text-xs text-white/45'>
+            © {new Date().getFullYear()} Invest. Plataforma segura para
+            acompanhar sua evolução financeira.
+          </p>
+        </div>
       </aside>
 
       {/* Right Authentication Form Panel */}
