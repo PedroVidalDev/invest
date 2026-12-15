@@ -1,68 +1,98 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
-import { BrandLogo } from '@/components/BrandLogo'
-import { Button } from '@/components/Button'
-import { ThemeToggle } from '@/components/ThemeToggle'
-import { useAuthContext } from '@/contexts/AuthContext'
+import { useState } from 'react'
+import { AppShell } from '@/components/AppShell'
+import { AssetTypeCards } from './components/AssetTypeCards'
+import { MarketAssetsTable } from './components/MarketAssetsTable'
+import type { CategoryFilter } from './components/MarketAssetsTable/types'
+import { TotalEquityCard } from './components/TotalEquityCard'
+import {
+  EQUITY_BY_TYPE,
+  EQUITY_TIMEFRAMES,
+  MARKET_ASSETS,
+  TOTAL_EQUITY_AMOUNT,
+  TOTAL_INVESTED_AMOUNT,
+  TOTAL_PROFIT_AMOUNT,
+} from './consts'
+import type { TimeframeKey } from './types'
+
+const INITIAL_FAVORITE_IDS = new Set(
+  MARKET_ASSETS.filter((asset) => asset.defaultFavorite).map(
+    (asset) => asset.id,
+  ),
+)
 
 export const Dashboard = () => {
-  const router = useRouter()
-  const { user, signOut } = useAuthContext()
+  const [hideValues, setHideValues] = useState(false)
+  const [activeTimeframe, setActiveTimeframe] = useState<TimeframeKey>('1M')
+  const [selectedCategory, setSelectedCategory] =
+    useState<CategoryFilter>('all')
+  const [favoritesOnly, setFavoritesOnly] = useState(false)
+  const [favoriteIds, setFavoriteIds] =
+    useState<Set<string>>(INITIAL_FAVORITE_IDS)
 
-  const firstName = user?.name.trim().split(' ')[0] || 'Investidor'
-
-  const handleSignOut = () => {
-    signOut()
-    router.replace('/login')
+  const handleToggleFavoriteAsset = (assetId: string) => {
+    setFavoriteIds((prev) => {
+      const next = new Set(prev)
+      if (next.has(assetId)) {
+        next.delete(assetId)
+      } else {
+        next.add(assetId)
+      }
+      return next
+    })
   }
 
   return (
-    <div className='bg-invest-canvas min-h-screen'>
-      <header className='border-border-subtle/70 bg-surface/70 border-b backdrop-blur-xl'>
-        <div className='mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-8'>
-          <BrandLogo size='sm' />
-          <div className='flex items-center gap-3'>
-            <ThemeToggle />
-            <Button variant='secondary' size='md' onClick={handleSignOut}>
-              Sair
-            </Button>
-          </div>
+    <AppShell
+      activeNav='dashboard'
+      title='Olá, Natan'
+      subtitle='Seu futuro financeiro começa agora.'
+      headerAction={
+        <span className='bg-surface/90 border-border-subtle text-muted inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium'>
+          <span
+            className='bg-accent-emerald h-2 w-2 rounded-full'
+            aria-hidden='true'
+          />
+          <span>Mercado em tempo real</span>
+        </span>
+      }
+    >
+      {/* Top Heritage Overview: Total + Separated by Asset Type */}
+      <div className='grid grid-cols-1 gap-5 xl:grid-cols-12'>
+        <div className='xl:col-span-5'>
+          <TotalEquityCard
+            totalAmount={TOTAL_EQUITY_AMOUNT}
+            investedAmount={TOTAL_INVESTED_AMOUNT}
+            profitAmount={TOTAL_PROFIT_AMOUNT}
+            timeframes={EQUITY_TIMEFRAMES}
+            activeTimeframe={activeTimeframe}
+            hideValues={hideValues}
+            onSelectTimeframe={setActiveTimeframe}
+            onToggleHideValues={() => setHideValues((prev) => !prev)}
+          />
         </div>
-      </header>
 
-      <main className='mx-auto max-w-6xl px-4 py-10 sm:px-8'>
-        <section className='bg-surface/90 border-border-subtle shadow-invest-card rounded-3xl border p-6 backdrop-blur-xl sm:p-8'>
-          <div className='flex flex-wrap items-start justify-between gap-4'>
-            <div>
-              <h1 className='text-foreground text-2xl font-bold tracking-tight sm:text-3xl'>
-                Olá, {firstName}
-              </h1>
-              <p className='text-muted mt-1 text-sm'>
-                Seu futuro financeiro começa agora.
-              </p>
-            </div>
+        <div className='xl:col-span-7'>
+          <AssetTypeCards
+            items={EQUITY_BY_TYPE}
+            selectedCategory={selectedCategory}
+            hideValues={hideValues}
+            onSelectCategory={setSelectedCategory}
+          />
+        </div>
+      </div>
 
-            <span
-              className={[
-                'inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold',
-                user?.verifiedAt
-                  ? 'bg-success-surface border-success-highlight/35 text-success-text'
-                  : 'bg-warning-bg/20 border-warning/40 text-warning-highlight',
-              ].join(' ')}
-            >
-              {user?.verifiedAt ? 'E-mail verificado' : 'Verificação pendente'}
-            </span>
-          </div>
-
-          <p className='text-muted mt-6 text-sm leading-relaxed'>
-            Você está autenticado como{' '}
-            <span className='text-foreground font-medium'>{user?.email}</span>.
-            Os módulos de carteira, operações e alertas serão integrados aqui
-            nas próximas etapas.
-          </p>
-        </section>
-      </main>
-    </div>
+      {/* Bottom Current Asset Values Table with Favorites Filter */}
+      <MarketAssetsTable
+        assets={MARKET_ASSETS}
+        selectedCategory={selectedCategory}
+        favoritesOnly={favoritesOnly}
+        favoriteIds={favoriteIds}
+        onSelectCategory={setSelectedCategory}
+        onToggleFavoritesOnly={() => setFavoritesOnly((prev) => !prev)}
+        onToggleFavoriteAsset={handleToggleFavoriteAsset}
+      />
+    </AppShell>
   )
 }
