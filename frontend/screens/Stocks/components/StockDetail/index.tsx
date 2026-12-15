@@ -4,8 +4,11 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { AppShell } from '@/components/AppShell'
 import { PositionDetailView } from '@/components/PositionDetailView'
+import { applyLotSale } from '@/components/PositionListTable/helpers'
 import type { AssetPosition } from '@/components/PositionListTable/types'
+import type { SellPositionPayload } from '@/components/SellPositionModal/types'
 import { useLanguageContext } from '@/contexts/LanguageContext'
+import { addUnappliedCash, subtractUnappliedCash } from '@/storage/demoCash'
 import { getDemoPositions, saveDemoPositions } from '@/storage/demoPositions'
 import { getHideValues } from '@/storage/privacy'
 import { STOCK_POSITIONS } from '../../consts'
@@ -43,7 +46,15 @@ export const StockDetail = () => {
     })
   }
 
-  const handleAddLot = (lot: { quantity: number; buyPrice: number }) => {
+  const handleAddLot = (lot: {
+    quantity: number
+    buyPrice: number
+    idleCashUsed?: number
+  }) => {
+    if (lot.idleCashUsed && lot.idleCashUsed > 0) {
+      subtractUnappliedCash(lot.idleCashUsed)
+    }
+
     updateCurrentPosition((pos) => ({
       ...pos,
       lots: [
@@ -71,7 +82,15 @@ export const StockDetail = () => {
     }))
   }
 
-  const handleRemoveLot = (lotId: string) => {
+  const handleSellLot = (lotId: string, payload: SellPositionPayload) => {
+    addUnappliedCash(payload.proceedsBrl)
+    updateCurrentPosition((pos) => ({
+      ...pos,
+      lots: applyLotSale(pos.lots, lotId, payload.quantity),
+    }))
+  }
+
+  const handleDeleteLot = (lotId: string) => {
     updateCurrentPosition((pos) => ({
       ...pos,
       lots: pos.lots.filter((item) => item.id !== lotId),
@@ -88,6 +107,7 @@ export const StockDetail = () => {
     >
       <PositionDetailView
         position={position}
+        assetKind='stock'
         backHref='/investments/stocks'
         backLabel={t.stocks.backToList}
         accentVariant='emerald'
@@ -95,8 +115,8 @@ export const StockDetail = () => {
         hideValues={hideValues}
         onAddLot={handleAddLot}
         onEditLot={handleEditLot}
-        onSellLot={handleRemoveLot}
-        onDeleteLot={handleRemoveLot}
+        onSellLot={handleSellLot}
+        onDeleteLot={handleDeleteLot}
       />
     </AppShell>
   )

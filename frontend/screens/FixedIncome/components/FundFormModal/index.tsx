@@ -3,8 +3,10 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Button } from '@/components/Button'
 import { ErrorBanner } from '@/components/ErrorBanner'
+import { IdleCashFundingField } from '@/components/IdleCashFundingField'
 import { TextInput } from '@/components/TextInput'
 import { useLanguageContext } from '@/contexts/LanguageContext'
+import { getUnappliedCash } from '@/storage/demoCash'
 import { FIXED_INCOME_INDEXERS } from '../../consts'
 import type {
   FixedIncomeFormValues,
@@ -51,9 +53,13 @@ export const FundFormModal = ({
   onSave,
 }: FundFormModalProps) => {
   const { t } = useLanguageContext()
+  const availableCash = getUnappliedCash()
+
   const [values, setValues] = useState<FixedIncomeFormValues>(() =>
     toInitialValues(editingFund),
   )
+  const [useIdleCash, setUseIdleCash] = useState(false)
+  const [idleCashAmount, setIdleCashAmount] = useState('')
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -70,6 +76,11 @@ export const FundFormModal = ({
   if (!isOpen) return null
 
   const isEditing = Boolean(editingFund)
+  const parsedAppliedPreview = parseAmount(values.appliedAmount)
+  const purchaseTotal =
+    Number.isFinite(parsedAppliedPreview) && parsedAppliedPreview > 0
+      ? parsedAppliedPreview
+      : 0
 
   const updateField = (field: keyof FixedIncomeFormValues, value: string) => {
     setValues((prev) => ({ ...prev, [field]: value }))
@@ -80,7 +91,9 @@ export const FundFormModal = ({
     event.preventDefault()
 
     const applied = parseAmount(values.appliedAmount)
-    const current = parseAmount(values.currentAmount)
+    const current = values.currentAmount.trim()
+      ? parseAmount(values.currentAmount)
+      : applied
 
     if (
       !values.name.trim() ||
@@ -93,17 +106,38 @@ export const FundFormModal = ({
       return
     }
 
-    onSave({
-      id: editingFund?.id ?? `fund-${Date.now()}`,
-      name: values.name.trim(),
-      indexer: values.indexer,
-      rateLabel:
-        values.rateLabel.trim() || t.fixedIncome.indexers[values.indexer],
-      appliedAmount: applied,
-      currentAmount: current,
-      liquidity: values.liquidity.trim() || 'D+0',
-      maturity: values.maturity.trim() || '-',
-    })
+    let idleCashUsed = 0
+    if (!isEditing && useIdleCash) {
+      const parsedIdle = parseAmount(idleCashAmount)
+      if (!Number.isFinite(parsedIdle) || parsedIdle <= 0) {
+        setError(t.fixedIncome.modal.validationRequired)
+        return
+      }
+      if (parsedIdle > availableCash + 0.005) {
+        setError(t.positions.idleCashFunding.validationExceedsAvailable)
+        return
+      }
+      if (parsedIdle > applied + 0.005) {
+        setError(t.positions.idleCashFunding.validationExceedsTotal)
+        return
+      }
+      idleCashUsed = Math.min(parsedIdle, availableCash, applied)
+    }
+
+    onSave(
+      {
+        id: editingFund?.id ?? `fund-${Date.now()}`,
+        name: values.name.trim(),
+        indexer: values.indexer,
+        rateLabel:
+          values.rateLabel.trim() || t.fixedIncome.indexers[values.indexer],
+        appliedAmount: applied,
+        currentAmount: current,
+        liquidity: values.liquidity.trim() || 'D+0',
+        maturity: values.maturity.trim() || '-',
+      },
+      idleCashUsed,
+    )
     onClose()
   }
 
@@ -244,6 +278,23 @@ export const FundFormModal = ({
               onChange={(event) => updateField('maturity', event.target.value)}
             />
           </div>
+
+          {!isEditing && (
+            <IdleCashFundingField
+              enabled={useIdleCash}
+              availableCash={availableCash}
+              purchaseTotal={purchaseTotal}
+              amountRaw={idleCashAmount}
+              onToggleEnabled={(enabled) => {
+                setUseIdleCash(enabled)
+                setError(null)
+              }}
+              onChangeAmount={(value) => {
+                setIdleCashAmount(value)
+                setError(null)
+              }}
+            />
+          )}
 
           <div className='mt-2 flex items-center justify-end gap-2.5'>
             <Button

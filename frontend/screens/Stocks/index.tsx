@@ -4,10 +4,13 @@ import { useEffect, useState } from 'react'
 import { AppShell } from '@/components/AppShell'
 import { Button } from '@/components/Button'
 import { PositionListTable } from '@/components/PositionListTable'
+import { applyFifoSale } from '@/components/PositionListTable/helpers'
 import type { AssetPosition } from '@/components/PositionListTable/types'
 import { PositionLotModal } from '@/components/PositionLotModal'
 import type { PositionFormResult } from '@/components/PositionLotModal/types'
+import type { SellPositionPayload } from '@/components/SellPositionModal/types'
 import { useLanguageContext } from '@/contexts/LanguageContext'
+import { addUnappliedCash, subtractUnappliedCash } from '@/storage/demoCash'
 import { getDemoPositions, saveDemoPositions } from '@/storage/demoPositions'
 import { getHideValues } from '@/storage/privacy'
 import { STOCK_POSITIONS } from './consts'
@@ -41,6 +44,10 @@ export const Stocks = () => {
 
   const handleAddAsset = (result: PositionFormResult) => {
     if (!result.ticker || !result.name || !result.currentPrice) return
+    if (result.idleCashUsed && result.idleCashUsed > 0) {
+      subtractUnappliedCash(result.idleCashUsed)
+    }
+
     const newLot = {
       id: `lot-${Date.now()}`,
       quantity: result.quantity,
@@ -75,7 +82,19 @@ export const Stocks = () => {
     })
   }
 
-  const handleRemovePosition = (ticker: string) => {
+  const handleSellPosition = (ticker: string, payload: SellPositionPayload) => {
+    addUnappliedCash(payload.proceedsBrl)
+    updatePositions((prev) =>
+      prev.flatMap((item) => {
+        if (item.ticker !== ticker) return [item]
+        const remainingLots = applyFifoSale(item.lots, payload.quantity)
+        if (remainingLots.length === 0) return []
+        return [{ ...item, lots: remainingLots }]
+      }),
+    )
+  }
+
+  const handleDeletePosition = (ticker: string) => {
     updatePositions((prev) => prev.filter((item) => item.ticker !== ticker))
   }
 
@@ -106,14 +125,15 @@ export const Stocks = () => {
     >
       <PositionListTable
         positions={positions}
+        assetKind='stock'
         tableTitle={t.stocks.tableTitle}
         assetColumnLabel={t.stocks.assetColumn}
         detailBasePath='/investments/stocks/detail'
         accentVariant='emerald'
         quantityDecimals={0}
         hideValues={hideValues}
-        onSellPosition={handleRemovePosition}
-        onDeletePosition={handleRemovePosition}
+        onSellPosition={handleSellPosition}
+        onDeletePosition={handleDeletePosition}
       />
 
       <PositionLotModal

@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ActionMenuModal } from '@/components/ActionMenuModal'
 import { ConfirmActionModal } from '@/components/ConfirmActionModal'
+import { SellPositionModal } from '@/components/SellPositionModal'
 import { useLanguageContext } from '@/contexts/LanguageContext'
 import { formatMessage } from '@/i18n'
 import {
@@ -15,13 +16,9 @@ import {
 import { computePositionMetrics } from './helpers'
 import type { AssetPosition, PositionListTableProps } from './types'
 
-type PendingPositionConfirm = {
-  action: 'sell' | 'delete'
-  position: AssetPosition
-}
-
 export const PositionListTable = ({
   positions,
+  assetKind,
   tableTitle,
   assetColumnLabel,
   detailBasePath,
@@ -34,8 +31,8 @@ export const PositionListTable = ({
   const router = useRouter()
   const { language, t } = useLanguageContext()
   const [menuTarget, setMenuTarget] = useState<AssetPosition | null>(null)
-  const [confirmTarget, setConfirmTarget] =
-    useState<PendingPositionConfirm | null>(null)
+  const [sellTarget, setSellTarget] = useState<AssetPosition | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<AssetPosition | null>(null)
 
   const badgeClass =
     accentVariant === 'emerald'
@@ -56,6 +53,10 @@ export const PositionListTable = ({
   const totalProfitPercent =
     summary.invested > 0 ? (totalProfit / summary.invested) * 100 : 0
   const isTotalPositive = totalProfit >= 0
+
+  const sellTargetMaxQty = sellTarget
+    ? computePositionMetrics(sellTarget).totalQuantity
+    : 0
 
   return (
     <div className='flex flex-col gap-5'>
@@ -294,8 +295,7 @@ export const PositionListTable = ({
                   description: t.positions.menu.sellDescription,
                   icon: 'sell',
                   tone: 'emerald',
-                  onSelect: () =>
-                    setConfirmTarget({ action: 'sell', position: menuTarget }),
+                  onSelect: () => setSellTarget(menuTarget),
                 },
                 {
                   id: 'delete',
@@ -303,51 +303,48 @@ export const PositionListTable = ({
                   description: t.positions.menu.deleteDescription,
                   icon: 'delete',
                   tone: 'danger',
-                  onSelect: () =>
-                    setConfirmTarget({
-                      action: 'delete',
-                      position: menuTarget,
-                    }),
+                  onSelect: () => setDeleteTarget(menuTarget),
                 },
               ]
             : []
         }
       />
 
-      {/* Confirmation Modal for Sell / Delete */}
+      {/* Sell Modal (Empty quantity input from general table) */}
+      <SellPositionModal
+        key={sellTarget ? `sell-pos-${sellTarget.ticker}` : 'sell-pos-closed'}
+        isOpen={Boolean(sellTarget)}
+        assetKind={assetKind}
+        ticker={sellTarget?.ticker ?? ''}
+        unitPriceBrl={sellTarget?.currentPrice ?? 0}
+        maxQuantity={sellTargetMaxQty}
+        quantityDecimals={quantityDecimals}
+        onClose={() => setSellTarget(null)}
+        onConfirmSell={(payload) => {
+          if (!sellTarget) return
+          onSellPosition(sellTarget.ticker, payload)
+        }}
+      />
+
+      {/* Confirmation Modal for Delete */}
       <ConfirmActionModal
-        isOpen={Boolean(confirmTarget)}
-        title={
-          confirmTarget?.action === 'sell'
-            ? t.positions.confirm.sellTitle
-            : t.positions.confirm.deleteTitle
-        }
+        isOpen={Boolean(deleteTarget)}
+        title={t.positions.confirm.deleteTitle}
         description={
-          confirmTarget
-            ? formatMessage(
-                confirmTarget.action === 'sell'
-                  ? t.positions.confirm.sellPositionDescription
-                  : t.positions.confirm.deletePositionDescription,
-                { item: confirmTarget.position.ticker },
-              )
+          deleteTarget
+            ? formatMessage(t.positions.confirm.deletePositionDescription, {
+                item: deleteTarget.ticker,
+              })
             : ''
         }
-        confirmLabel={
-          confirmTarget?.action === 'sell'
-            ? t.positions.confirm.sellConfirmButton
-            : t.positions.confirm.deleteConfirmButton
-        }
+        confirmLabel={t.positions.confirm.deleteConfirmButton}
         cancelLabel={t.positions.confirm.cancelButton}
         closeAriaLabel={t.positions.confirm.closeAria}
-        tone={confirmTarget?.action === 'sell' ? 'emerald' : 'danger'}
-        onClose={() => setConfirmTarget(null)}
+        tone='danger'
+        onClose={() => setDeleteTarget(null)}
         onConfirm={() => {
-          if (!confirmTarget) return
-          if (confirmTarget.action === 'sell') {
-            onSellPosition(confirmTarget.position.ticker)
-          } else {
-            onDeletePosition(confirmTarget.position.ticker)
-          }
+          if (!deleteTarget) return
+          onDeletePosition(deleteTarget.ticker)
         }}
       />
     </div>

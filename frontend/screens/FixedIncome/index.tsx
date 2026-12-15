@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { AppShell } from '@/components/AppShell'
 import { Button } from '@/components/Button'
 import { useLanguageContext } from '@/contexts/LanguageContext'
+import { subtractUnappliedCash } from '@/storage/demoCash'
 import { getHideValues } from '@/storage/privacy'
 import {
   formatCurrencyBRL,
@@ -50,7 +51,11 @@ export const FixedIncome = () => {
     setModalOpen(true)
   }
 
-  const handleSaveFund = (savedFund: FixedIncomeFund) => {
+  const handleSaveFund = (savedFund: FixedIncomeFund, idleCashUsed = 0) => {
+    if (idleCashUsed > 0) {
+      subtractUnappliedCash(idleCashUsed)
+    }
+
     setFunds((prev) => {
       const exists = prev.some((item) => item.id === savedFund.id)
       if (exists) {

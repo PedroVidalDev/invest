@@ -8,6 +8,7 @@ export interface PositionFormResult {
   currentPrice?: number
   quantity: number
   buyPrice: number
+  idleCashUsed?: number
 }
 
 export interface PositionLotModalProps {

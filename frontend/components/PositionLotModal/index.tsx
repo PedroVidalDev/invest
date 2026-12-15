@@ -3,9 +3,11 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Button } from '@/components/Button'
 import { ErrorBanner } from '@/components/ErrorBanner'
+import { IdleCashFundingField } from '@/components/IdleCashFundingField'
 import { TextInput } from '@/components/TextInput'
 import { useLanguageContext } from '@/contexts/LanguageContext'
 import { formatMessage } from '@/i18n'
+import { getUnappliedCash } from '@/storage/demoCash'
 import type { PositionLotModalProps } from './types'
 
 const parseNumeric = (raw: string): number =>
@@ -20,6 +22,7 @@ export const PositionLotModal = ({
   onSave,
 }: PositionLotModalProps) => {
   const { t } = useLanguageContext()
+  const availableCash = getUnappliedCash()
 
   const [ticker, setTicker] = useState('')
   const [name, setName] = useState('')
@@ -30,6 +33,8 @@ export const PositionLotModal = ({
     editingLot ? String(editingLot.buyPrice) : '',
   )
   const [currentPrice, setCurrentPrice] = useState('')
+  const [useIdleCash, setUseIdleCash] = useState(false)
+  const [idleCashAmount, setIdleCashAmount] = useState('')
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -47,6 +52,16 @@ export const PositionLotModal = ({
 
   const isAddAsset = mode === 'add-asset'
   const isEditLot = mode === 'edit-lot'
+
+  const parsedQtyPreview = parseNumeric(quantity)
+  const parsedBuyPreview = parseNumeric(buyPrice)
+  const purchaseTotal =
+    Number.isFinite(parsedQtyPreview) &&
+    parsedQtyPreview > 0 &&
+    Number.isFinite(parsedBuyPreview) &&
+    parsedBuyPreview > 0
+      ? parsedQtyPreview * parsedBuyPreview
+      : 0
 
   const title = isAddAsset
     ? t.positions.formModal.addAssetTitle
@@ -80,6 +95,26 @@ export const PositionLotModal = ({
       return
     }
 
+    const totalCost = parsedQuantity * parsedBuyPrice
+    let idleCashUsed = 0
+
+    if (!isEditLot && useIdleCash) {
+      const parsedIdle = parseNumeric(idleCashAmount)
+      if (!Number.isFinite(parsedIdle) || parsedIdle <= 0) {
+        setError(t.positions.formModal.validationRequired)
+        return
+      }
+      if (parsedIdle > availableCash + 0.005) {
+        setError(t.positions.idleCashFunding.validationExceedsAvailable)
+        return
+      }
+      if (parsedIdle > totalCost + 0.005) {
+        setError(t.positions.idleCashFunding.validationExceedsTotal)
+        return
+      }
+      idleCashUsed = Math.min(parsedIdle, availableCash, totalCost)
+    }
+
     if (isAddAsset) {
       const parsedCurrent = currentPrice.trim()
         ? parseNumeric(currentPrice)
@@ -101,6 +136,7 @@ export const PositionLotModal = ({
         currentPrice: parsedCurrent,
         quantity: parsedQuantity,
         buyPrice: parsedBuyPrice,
+        idleCashUsed,
       })
       onClose()
       return
@@ -109,6 +145,7 @@ export const PositionLotModal = ({
     onSave({
       quantity: parsedQuantity,
       buyPrice: parsedBuyPrice,
+      idleCashUsed,
     })
     onClose()
   }
@@ -224,6 +261,23 @@ export const PositionLotModal = ({
               value={currentPrice}
               onChange={(event) => {
                 setCurrentPrice(event.target.value)
+                setError(null)
+              }}
+            />
+          )}
+
+          {!isEditLot && (
+            <IdleCashFundingField
+              enabled={useIdleCash}
+              availableCash={availableCash}
+              purchaseTotal={purchaseTotal}
+              amountRaw={idleCashAmount}
+              onToggleEnabled={(enabled) => {
+                setUseIdleCash(enabled)
+                setError(null)
+              }}
+              onChangeAmount={(value) => {
+                setIdleCashAmount(value)
                 setError(null)
               }}
             />

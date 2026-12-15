@@ -8,6 +8,7 @@ import { ConfirmActionModal } from '@/components/ConfirmActionModal'
 import { computePositionMetrics } from '@/components/PositionListTable/helpers'
 import type { PurchaseLot } from '@/components/PositionListTable/types'
 import { PositionLotModal } from '@/components/PositionLotModal'
+import { SellPositionModal } from '@/components/SellPositionModal'
 import { useLanguageContext } from '@/contexts/LanguageContext'
 import { formatMessage } from '@/i18n'
 import {
@@ -16,10 +17,11 @@ import {
   formatQuantity,
   MASKED_CURRENCY,
 } from '@/utils/format'
-import type { PendingLotConfirm, PositionDetailViewProps } from './types'
+import type { PositionDetailViewProps } from './types'
 
 export const PositionDetailView = ({
   position,
+  assetKind,
   backHref,
   backLabel,
   accentVariant,
@@ -33,9 +35,8 @@ export const PositionDetailView = ({
   const { language, t } = useLanguageContext()
 
   const [menuLot, setMenuLot] = useState<PurchaseLot | null>(null)
-  const [confirmTarget, setConfirmTarget] = useState<PendingLotConfirm | null>(
-    null,
-  )
+  const [sellLot, setSellLot] = useState<PurchaseLot | null>(null)
+  const [deleteLot, setDeleteLot] = useState<PurchaseLot | null>(null)
   const [isAddLotOpen, setIsAddLotOpen] = useState(false)
   const [editingLot, setEditingLot] = useState<PurchaseLot | null>(null)
 
@@ -370,8 +371,7 @@ export const PositionDetailView = ({
                   description: t.positions.menu.sellDescription,
                   icon: 'sell',
                   tone: 'emerald',
-                  onSelect: () =>
-                    setConfirmTarget({ action: 'sell', lot: menuLot }),
+                  onSelect: () => setSellLot(menuLot),
                 },
                 {
                   id: 'delete',
@@ -379,48 +379,45 @@ export const PositionDetailView = ({
                   description: t.positions.menu.deleteDescription,
                   icon: 'delete',
                   tone: 'danger',
-                  onSelect: () =>
-                    setConfirmTarget({ action: 'delete', lot: menuLot }),
+                  onSelect: () => setDeleteLot(menuLot),
                 },
               ]
             : []
         }
       />
 
-      {/* Confirmation Modal for Sell / Delete Lot */}
+      {/* Sell Modal (Auto-filled with selected lot quantity!) */}
+      <SellPositionModal
+        key={sellLot ? `sell-lot-${sellLot.id}` : 'sell-lot-closed'}
+        isOpen={Boolean(sellLot)}
+        assetKind={assetKind}
+        ticker={position.ticker}
+        unitPriceBrl={position.currentPrice}
+        maxQuantity={sellLot?.quantity ?? 0}
+        initialQuantity={sellLot?.quantity}
+        quantityDecimals={quantityDecimals}
+        onClose={() => setSellLot(null)}
+        onConfirmSell={(payload) => {
+          if (!sellLot) return
+          onSellLot(sellLot.id, payload)
+        }}
+      />
+
+      {/* Confirmation Modal for Delete Lot */}
       <ConfirmActionModal
-        isOpen={Boolean(confirmTarget)}
-        title={
-          confirmTarget?.action === 'sell'
-            ? t.positions.confirm.sellTitle
-            : t.positions.confirm.deleteTitle
-        }
-        description={
-          confirmTarget
-            ? formatMessage(
-                confirmTarget.action === 'sell'
-                  ? t.positions.confirm.sellLotDescription
-                  : t.positions.confirm.deleteLotDescription,
-                { item: position.ticker },
-              )
-            : ''
-        }
-        confirmLabel={
-          confirmTarget?.action === 'sell'
-            ? t.positions.confirm.sellConfirmButton
-            : t.positions.confirm.deleteConfirmButton
-        }
+        isOpen={Boolean(deleteLot)}
+        title={t.positions.confirm.deleteTitle}
+        description={formatMessage(t.positions.confirm.deleteLotDescription, {
+          item: position.ticker,
+        })}
+        confirmLabel={t.positions.confirm.deleteConfirmButton}
         cancelLabel={t.positions.confirm.cancelButton}
         closeAriaLabel={t.positions.confirm.closeAria}
-        tone={confirmTarget?.action === 'sell' ? 'emerald' : 'danger'}
-        onClose={() => setConfirmTarget(null)}
+        tone='danger'
+        onClose={() => setDeleteLot(null)}
         onConfirm={() => {
-          if (!confirmTarget) return
-          if (confirmTarget.action === 'sell') {
-            onSellLot(confirmTarget.lot.id)
-          } else {
-            onDeleteLot(confirmTarget.lot.id)
-          }
+          if (!deleteLot) return
+          onDeleteLot(deleteLot.id)
         }}
       />
 
@@ -432,7 +429,11 @@ export const PositionDetailView = ({
         assetTicker={position.ticker}
         onClose={() => setIsAddLotOpen(false)}
         onSave={(result) =>
-          onAddLot({ quantity: result.quantity, buyPrice: result.buyPrice })
+          onAddLot({
+            quantity: result.quantity,
+            buyPrice: result.buyPrice,
+            idleCashUsed: result.idleCashUsed,
+          })
         }
       />
 

@@ -1,3 +1,8 @@
+import type {
+  SellAssetKind,
+  SellPositionPayload,
+} from '@/components/SellPositionModal/types'
+
 export interface PurchaseLot {
   id: string
   quantity: number
@@ -13,12 +18,13 @@ export interface AssetPosition {
 
 export interface PositionListTableProps {
   positions: AssetPosition[]
+  assetKind: SellAssetKind
   tableTitle: string
   assetColumnLabel: string
   detailBasePath: string
   accentVariant: 'emerald' | 'violet'
   quantityDecimals?: number
   hideValues: boolean
-  onSellPosition: (ticker: string) => void
+  onSellPosition: (ticker: string, payload: SellPositionPayload) => void
   onDeletePosition: (ticker: string) => void
 }
