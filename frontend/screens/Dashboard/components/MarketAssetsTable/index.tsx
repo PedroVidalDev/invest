@@ -1,14 +1,16 @@
 'use client'
 
+import { useLanguageContext } from '@/contexts/LanguageContext'
+import { formatMessage } from '@/i18n'
 import { CATEGORY_STYLE_MAP } from '../../consts'
 import {
   buildLinePath,
   formatCurrencyBRL,
   formatPercentSigned,
 } from '../../helpers'
-import { CATEGORY_FILTER_OPTIONS } from './consts'
+import { CATEGORY_FILTER_KEYS } from './consts'
 import { filterMarketAssets, getTickerBadgeText } from './helpers'
-import type { MarketAssetsTableProps } from './types'
+import type { CategoryFilter, MarketAssetsTableProps } from './types'
 
 const SPARKLINE_WIDTH = 88
 const SPARKLINE_HEIGHT = 28
@@ -22,6 +24,8 @@ export const MarketAssetsTable = ({
   onToggleFavoritesOnly,
   onToggleFavoriteAsset,
 }: MarketAssetsTableProps) => {
+  const { language, t } = useLanguageContext()
+
   const filteredAssets = filterMarketAssets(
     assets,
     selectedCategory,
@@ -29,9 +33,14 @@ export const MarketAssetsTable = ({
     favoriteIds,
   )
 
+  const getCategoryFilterLabel = (key: CategoryFilter): string =>
+    key === 'all'
+      ? t.dashboard.marketTable.allFilter
+      : t.dashboard.assetTypes.items[key].shortLabel
+
   return (
     <section
-      aria-label='Valores atuais dos ativos'
+      aria-label={t.dashboard.marketTable.sectionAriaLabel}
       className='bg-surface/95 border-border-subtle shadow-invest-card rounded-3xl border p-5 backdrop-blur-xl sm:p-6'
     >
       {/* Header & Filters */}
@@ -39,16 +48,17 @@ export const MarketAssetsTable = ({
         <div>
           <div className='flex items-center gap-2.5'>
             <h2 className='text-foreground text-lg font-bold tracking-tight'>
-              Cotação dos ativos
+              {t.dashboard.marketTable.title}
             </h2>
             <span className='bg-surface-elevated border-border-subtle text-muted rounded-full border px-2.5 py-0.5 text-[11px] font-medium tabular-nums'>
               {filteredAssets.length}{' '}
-              {filteredAssets.length === 1 ? 'ativo' : 'ativos'}
+              {filteredAssets.length === 1
+                ? t.dashboard.marketTable.assetSingular
+                : t.dashboard.marketTable.assetPlural}
             </span>
           </div>
           <p className='text-muted mt-1 text-xs'>
-            Acompanhe os valores atuais das principais criptomoedas, ações, FIIs
-            e títulos de renda fixa.
+            {t.dashboard.marketTable.subtitle}
           </p>
         </div>
 
@@ -56,18 +66,18 @@ export const MarketAssetsTable = ({
           {/* Category Filter Pills */}
           <div
             role='tablist'
-            aria-label='Filtrar ativos por tipo'
+            aria-label={t.dashboard.marketTable.filterByCategoryAria}
             className='bg-surface-elevated/80 border-border-subtle flex flex-wrap items-center gap-1 rounded-full border p-1'
           >
-            {CATEGORY_FILTER_OPTIONS.map((option) => {
-              const isActive = selectedCategory === option.id
+            {CATEGORY_FILTER_KEYS.map((key) => {
+              const isActive = selectedCategory === key
               return (
                 <button
-                  key={option.id}
+                  key={key}
                   type='button'
                   role='tab'
                   aria-selected={isActive}
-                  onClick={() => onSelectCategory(option.id)}
+                  onClick={() => onSelectCategory(key)}
                   className={[
                     'cursor-pointer rounded-full px-3 py-1.5 text-xs font-semibold transition-all duration-150',
                     isActive
@@ -75,7 +85,7 @@ export const MarketAssetsTable = ({
                       : 'text-muted hover:text-foreground',
                   ].join(' ')}
                 >
-                  {option.label}
+                  {getCategoryFilterLabel(key)}
                 </button>
               )
             })}
@@ -107,7 +117,7 @@ export const MarketAssetsTable = ({
                 d='M12 3.5l2.7 5.47 6.04.88-4.37 4.26 1.03 6.02L12 17.28l-5.4 2.85 1.03-6.02-4.37-4.26 6.04-.88L12 3.5z'
               />
             </svg>
-            <span>Favoritos</span>
+            <span>{t.dashboard.marketTable.favoritesButton}</span>
             <span
               className={[
                 'rounded-full px-1.5 py-0.5 text-[10px] tabular-nums',
@@ -127,12 +137,12 @@ export const MarketAssetsTable = ({
         {filteredAssets.length === 0 ? (
           <div className='bg-surface-elevated/50 border-border-subtle flex flex-col items-center justify-center rounded-2xl border border-dashed px-6 py-12 text-center'>
             <p className='text-foreground text-sm font-semibold'>
-              Nenhum ativo encontrado com esse filtro
+              {t.dashboard.marketTable.emptyTitle}
             </p>
             <p className='text-muted mt-1 max-w-sm text-xs leading-relaxed'>
               {favoritesOnly
-                ? 'Marque a estrela ao lado de qualquer ativo para adicioná-lo aos seus favoritos ou desative o filtro.'
-                : 'Tente selecionar outra categoria para visualizar os ativos disponíveis.'}
+                ? t.dashboard.marketTable.emptyFavoritesDescription
+                : t.dashboard.marketTable.emptyCategoryDescription}
             </p>
             <button
               type='button'
@@ -142,7 +152,7 @@ export const MarketAssetsTable = ({
               }}
               className='text-primary hover:text-hover mt-4 cursor-pointer text-xs font-semibold transition-colors'
             >
-              Limpar filtros
+              {t.dashboard.marketTable.clearFilters}
             </button>
           </div>
         ) : (
@@ -150,23 +160,43 @@ export const MarketAssetsTable = ({
             <thead>
               <tr className='border-border-subtle text-subtle border-b text-[11px] font-semibold tracking-wider uppercase'>
                 <th className='w-11 py-3 pr-2 pl-2'>
-                  <span className='sr-only'>Favorito</span>
+                  <span className='sr-only'>
+                    {t.dashboard.marketTable.columns.favorite}
+                  </span>
                 </th>
-                <th className='py-3 pr-4'>Ativo</th>
-                <th className='py-3 pr-4'>Tipo</th>
-                <th className='py-3 pr-4 text-right'>Valor atual</th>
-                <th className='py-3 pr-4 text-right'>Variação 24h</th>
+                <th className='py-3 pr-4'>
+                  {t.dashboard.marketTable.columns.asset}
+                </th>
+                <th className='py-3 pr-4'>
+                  {t.dashboard.marketTable.columns.type}
+                </th>
+                <th className='py-3 pr-4 text-right'>
+                  {t.dashboard.marketTable.columns.currentPrice}
+                </th>
+                <th className='py-3 pr-4 text-right'>
+                  {t.dashboard.marketTable.columns.change24h}
+                </th>
                 <th className='hidden py-3 pr-4 text-right md:table-cell'>
-                  Volume / Liquidez
+                  {t.dashboard.marketTable.columns.volume}
                 </th>
-                <th className='py-3 pr-2 text-right'>Tendência (7d)</th>
+                <th className='py-3 pr-2 text-right'>
+                  {t.dashboard.marketTable.columns.trend7d}
+                </th>
               </tr>
             </thead>
             <tbody className='divide-border-subtle/60 divide-y'>
               {filteredAssets.map((asset) => {
                 const style = CATEGORY_STYLE_MAP[asset.category]
+                const categoryShortLabel =
+                  t.dashboard.assetTypes.items[asset.category].shortLabel
                 const isFavorite = favoriteIds.has(asset.id)
                 const isPositive = asset.change24h >= 0
+                const displayName = asset.nameKey
+                  ? t.dashboard.marketTable[asset.nameKey]
+                  : (asset.name ?? asset.ticker)
+                const displayVolume = asset.liquidityKey
+                  ? t.dashboard.marketTable[asset.liquidityKey]
+                  : (asset.volumeLabel ?? '')
                 const sparkPath = buildLinePath(
                   asset.sparkline,
                   SPARKLINE_WIDTH,
@@ -183,11 +213,12 @@ export const MarketAssetsTable = ({
                       <button
                         type='button'
                         onClick={() => onToggleFavoriteAsset(asset.id)}
-                        aria-label={
+                        aria-label={formatMessage(
                           isFavorite
-                            ? `Remover ${asset.ticker} dos favoritos`
-                            : `Adicionar ${asset.ticker} aos favoritos`
-                        }
+                            ? t.dashboard.marketTable.removeFavoriteAria
+                            : t.dashboard.marketTable.addFavoriteAria,
+                          { ticker: asset.ticker },
+                        )}
                         aria-pressed={isFavorite}
                         className={[
                           'inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition-colors',
@@ -225,7 +256,7 @@ export const MarketAssetsTable = ({
                             {asset.ticker}
                           </p>
                           <p className='text-muted truncate text-xs'>
-                            {asset.name}
+                            {displayName}
                           </p>
                         </div>
                       </div>
@@ -239,12 +270,12 @@ export const MarketAssetsTable = ({
                           className={`${style.dotClass} h-1.5 w-1.5 rounded-full`}
                           aria-hidden='true'
                         />
-                        {style.shortLabel}
+                        {categoryShortLabel}
                       </span>
                     </td>
 
                     <td className='text-foreground py-3.5 pr-4 text-right text-sm font-semibold tabular-nums'>
-                      {formatCurrencyBRL(asset.price)}
+                      {formatCurrencyBRL(asset.price, language)}
                     </td>
 
                     <td className='py-3.5 pr-4 text-right'>
@@ -256,12 +287,12 @@ export const MarketAssetsTable = ({
                             : 'bg-error-surface text-error-text',
                         ].join(' ')}
                       >
-                        {formatPercentSigned(asset.change24h)}
+                        {formatPercentSigned(asset.change24h, language)}
                       </span>
                     </td>
 
                     <td className='text-muted hidden py-3.5 pr-4 text-right text-xs tabular-nums md:table-cell'>
-                      {asset.volumeLabel}
+                      {displayVolume}
                     </td>
 
                     <td className='py-3.5 pr-2'>

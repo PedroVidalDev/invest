@@ -1,40 +1,51 @@
+export type PreviewCategoryKey = 'fixedIncome' | 'stocks' | 'fiis' | 'crypto'
+
 export interface AllocationItem {
-  label: string
-  share: string
-  amount: string
-  change: string
+  categoryKey: PreviewCategoryKey
+  share: number
+  amount: number
+  change: number
   dotClass: string
 }
 
-export const PREVIEW_TIMEFRAMES = ['1D', '1S', '1M', '3M', '1A', 'TODOS']
+export const PREVIEW_TIMEFRAME_KEYS = [
+  '1D',
+  '1S',
+  '1M',
+  '3M',
+  '1A',
+  'TODOS',
+] as const
+
+export const PREVIEW_TOTAL_BALANCE = 125847.32
 
 export const PREVIEW_ALLOCATIONS: AllocationItem[] = [
   {
-    label: 'Renda Fixa',
-    share: '33,9%',
-    amount: 'R$ 42.630,21',
-    change: '+1,24%',
+    categoryKey: 'fixedIncome',
+    share: 33.9,
+    amount: 42630.21,
+    change: 1.24,
     dotClass: 'bg-primary',
   },
   {
-    label: 'Ações',
-    share: '30,8%',
-    amount: 'R$ 38.742,15',
-    change: '+3,67%',
+    categoryKey: 'stocks',
+    share: 30.8,
+    amount: 38742.15,
+    change: 3.67,
     dotClass: 'bg-accent-emerald',
   },
   {
-    label: 'Fundos Imobiliários',
-    share: '19,5%',
-    amount: 'R$ 24.591,73',
-    change: '+2,41%',
+    categoryKey: 'fiis',
+    share: 19.5,
+    amount: 24591.73,
+    change: 2.41,
     dotClass: 'bg-warning-highlight',
   },
   {
-    label: 'Criptomoedas',
-    share: '10,2%',
-    amount: 'R$ 12.883,23',
-    change: '+4,12%',
+    categoryKey: 'crypto',
+    share: 10.2,
+    amount: 12883.23,
+    change: 4.12,
     dotClass: 'bg-accent-violet',
   },
 ]

@@ -3,11 +3,13 @@
 import Link from 'next/link'
 import { AuthShell } from '@/components/AuthShell'
 import { VerificationCodeForm } from '@/components/VerificationCodeForm'
+import { useLanguageContext } from '@/contexts/LanguageContext'
 import { LoginForm } from './components/LoginForm'
 import { PasswordRecoveryForm } from './components/PasswordRecoveryForm'
 import { useLogin } from './hooks/useLogin'
 
 export const Login = () => {
+  const { t } = useLanguageContext()
   const {
     step,
     loginValues,
@@ -33,23 +35,7 @@ export const Login = () => {
     skipVerification,
   } = useLogin()
 
-  const headerCopy = {
-    credentials: {
-      title: 'Bem-vindo de volta',
-      subtitle:
-        'Acesse sua carteira e acompanhe seus rendimentos em tempo real.',
-    },
-    verify: {
-      title: 'Confirme seu e-mail',
-      subtitle:
-        'Finalize a verificação de segurança para ativar todos os recursos.',
-    },
-    recovery: {
-      title: 'Recuperar senha',
-      subtitle:
-        'Enviaremos um código temporário para redefinir o acesso à sua conta.',
-    },
-  }[step]
+  const headerCopy = t.login.steps[step]
 
   return (
     <AuthShell
@@ -60,12 +46,12 @@ export const Login = () => {
       footer={
         step === 'credentials' ? (
           <p className='text-muted'>
-            Ainda não tem uma conta?{' '}
+            {t.login.form.noAccountPrompt}{' '}
             <Link
               href='/register'
               className='text-primary hover:text-hover font-semibold transition-colors'
             >
-              Criar conta gratuitamente
+              {t.login.form.createAccountLink}
             </Link>
           </p>
         ) : undefined

@@ -1,5 +1,6 @@
 'use client'
 
+import { useLanguageContext } from '@/contexts/LanguageContext'
 import {
   buildAreaPath,
   buildLinePath,
@@ -25,8 +26,12 @@ export const TotalEquityCard = ({
   onToggleHideValues,
   onToggleBreakdown,
 }: TotalEquityCardProps) => {
+  const { language, t } = useLanguageContext()
+
   const selectedSeries =
     timeframes.find((item) => item.key === activeTimeframe) ?? timeframes[0]
+  const selectedTimeframeCopy =
+    t.dashboard.totalEquity.timeframes[selectedSeries.key]
 
   const linePath = buildLinePath(
     selectedSeries.points,
@@ -45,17 +50,23 @@ export const TotalEquityCard = ({
         <div className='flex items-start justify-between gap-3'>
           <div>
             <span className='text-muted text-xs font-medium tracking-wide'>
-              Patrimônio total
+              {t.dashboard.totalEquity.label}
             </span>
             <p className='text-foreground mt-1.5 text-3xl font-bold tracking-tight tabular-nums sm:text-4xl'>
-              {hideValues ? MASKED_VALUE : formatCurrencyBRL(totalAmount)}
+              {hideValues
+                ? MASKED_VALUE
+                : formatCurrencyBRL(totalAmount, language)}
             </p>
           </div>
 
           <button
             type='button'
             onClick={onToggleHideValues}
-            aria-label={hideValues ? 'Mostrar valores' : 'Ocultar valores'}
+            aria-label={
+              hideValues
+                ? t.dashboard.totalEquity.showValuesAria
+                : t.dashboard.totalEquity.hideValuesAria
+            }
             aria-pressed={hideValues}
             className='bg-surface-elevated border-border-subtle text-muted hover:text-foreground hover:border-primary/50 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border transition-colors'
           >
@@ -110,10 +121,10 @@ export const TotalEquityCard = ({
             </svg>
             {hideValues
               ? '•••'
-              : `${formatCurrencyBRL(selectedSeries.deltaAmount)} (${formatPercentSigned(selectedSeries.deltaPercent)})`}
+              : `${formatCurrencyBRL(selectedSeries.deltaAmount, language)} (${formatPercentSigned(selectedSeries.deltaPercent, language)})`}
           </span>
           <span className='text-muted text-xs'>
-            {selectedSeries.periodLabel}
+            {selectedTimeframeCopy.period}
           </span>
         </div>
 
@@ -159,7 +170,7 @@ export const TotalEquityCard = ({
         {/* Timeframe Selector Pills */}
         <div
           role='tablist'
-          aria-label='Período de rentabilidade'
+          aria-label={t.dashboard.totalEquity.periodAriaLabel}
           className='bg-surface-elevated/80 border-border-subtle mt-3 grid grid-cols-6 gap-1 rounded-full border p-1'
         >
           {timeframes.map((item) => {
@@ -178,7 +189,7 @@ export const TotalEquityCard = ({
                     : 'text-muted hover:text-foreground',
                 ].join(' ')}
               >
-                {item.key}
+                {t.dashboard.totalEquity.timeframes[item.key].label}
               </button>
             )
           })}
@@ -189,17 +200,23 @@ export const TotalEquityCard = ({
       <div className='border-border-subtle mt-5 border-t pt-4'>
         <div className='grid grid-cols-2 gap-3'>
           <div className='bg-surface-elevated/60 rounded-2xl px-3.5 py-2.5'>
-            <p className='text-muted text-[11px]'>Total investido</p>
+            <p className='text-muted text-[11px]'>
+              {t.dashboard.totalEquity.totalInvested}
+            </p>
             <p className='text-foreground mt-0.5 text-sm font-semibold tabular-nums'>
-              {hideValues ? MASKED_VALUE : formatCurrencyBRL(investedAmount)}
+              {hideValues
+                ? MASKED_VALUE
+                : formatCurrencyBRL(investedAmount, language)}
             </p>
           </div>
           <div className='bg-surface-elevated/60 rounded-2xl px-3.5 py-2.5'>
-            <p className='text-muted text-[11px]'>Lucro acumulado</p>
+            <p className='text-muted text-[11px]'>
+              {t.dashboard.totalEquity.accumulatedProfit}
+            </p>
             <p className='text-accent-emerald mt-0.5 text-sm font-semibold tabular-nums'>
               {hideValues
                 ? MASKED_VALUE
-                : `+ ${formatCurrencyBRL(profitAmount)}`}
+                : `+ ${formatCurrencyBRL(profitAmount, language)}`}
             </p>
           </div>
         </div>
@@ -221,8 +238,8 @@ export const TotalEquityCard = ({
             </span>
             <span className='text-foreground text-xs font-semibold'>
               {isBreakdownOpen
-                ? 'Ocultar patrimônio por tipo'
-                : 'Ver patrimônio por tipo'}
+                ? t.dashboard.totalEquity.hideBreakdown
+                : t.dashboard.totalEquity.showBreakdown}
             </span>
           </span>
 

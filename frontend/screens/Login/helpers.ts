@@ -1,3 +1,5 @@
+import { formatMessage } from '@/i18n'
+import type { TranslationDictionary } from '@/i18n/types'
 import { ApiError } from '@/services/client'
 import { isValidEmail, MIN_PASSWORD_LENGTH } from '@/utils/validation'
 import type {
@@ -11,17 +13,18 @@ export const DEFAULT_RESEND_COOLDOWN_SECONDS = 180
 
 export const validateLoginForm = (
   values: LoginFormValues,
+  t: TranslationDictionary,
 ): LoginFieldErrors => {
   const errors: LoginFieldErrors = {}
 
   if (!values.email.trim()) {
-    errors.email = 'Informe seu e-mail.'
+    errors.email = t.login.validation.emailRequired
   } else if (!isValidEmail(values.email)) {
-    errors.email = 'Informe um e-mail válido.'
+    errors.email = t.login.validation.emailInvalid
   }
 
   if (!values.password) {
-    errors.password = 'Informe sua senha.'
+    errors.password = t.login.validation.passwordRequired
   }
 
   return errors
@@ -29,23 +32,26 @@ export const validateLoginForm = (
 
 export const validateRecoveryConfirmForm = (
   values: RecoveryFormValues,
+  t: TranslationDictionary,
 ): RecoveryFieldErrors => {
   const errors: RecoveryFieldErrors = {}
 
   if (!values.email.trim() || !isValidEmail(values.email)) {
-    errors.email = 'Informe um e-mail válido.'
+    errors.email = t.login.validation.emailInvalid
   }
 
   if (values.code.replace(/\D/g, '').length !== 6) {
-    errors.code = 'Informe o código de 6 dígitos enviado por e-mail.'
+    errors.code = t.login.validation.codeInvalid
   }
 
   if (values.newPassword.length < MIN_PASSWORD_LENGTH) {
-    errors.newPassword = `A nova senha deve ter pelo menos ${MIN_PASSWORD_LENGTH} caracteres.`
+    errors.newPassword = formatMessage(t.login.validation.newPasswordMin, {
+      min: MIN_PASSWORD_LENGTH,
+    })
   }
 
   if (values.confirmPassword !== values.newPassword) {
-    errors.confirmPassword = 'As senhas não coincidem.'
+    errors.confirmPassword = t.login.validation.passwordsMismatch
   }
 
   return errors
@@ -60,56 +66,46 @@ export const parseCooldownSeconds = (message: string): number => {
     : DEFAULT_RESEND_COOLDOWN_SECONDS
 }
 
-export const mapLoginError = (error: unknown): string => {
+export const mapLoginError = (
+  error: unknown,
+  t: TranslationDictionary,
+): string => {
   if (error instanceof ApiError) {
-    if (error.status === 401) {
-      return 'E-mail ou senha inválidos. Verifique seus dados e tente novamente.'
-    }
-    if (error.status === 403) {
-      return 'Sua conta está inativa. Entre em contato com o suporte para reativá-la.'
-    }
-    if (error.status === 0) {
-      return error.message
-    }
-    return error.message || 'Não foi possível realizar o login.'
+    if (error.status === 401) return t.login.errors.invalidCredentials
+    if (error.status === 403) return t.login.errors.accountInactive
+    if (error.status === 0) return t.common.networkError
+    return error.message || t.login.errors.genericLogin
   }
 
-  return 'Não foi possível realizar o login. Tente novamente.'
+  return t.login.errors.genericLogin
 }
 
-export const mapVerificationError = (error: unknown): string => {
+export const mapVerificationError = (
+  error: unknown,
+  t: TranslationDictionary,
+): string => {
   if (error instanceof ApiError) {
-    if (error.status === 400) {
-      return 'Código inválido. Verifique os dígitos e tente novamente.'
-    }
-    if (error.status === 404) {
-      return 'Nenhum código ativo encontrado. Solicite um novo código.'
-    }
-    if (error.status === 410) {
-      return 'Este código expirou. Solicite um novo código para continuar.'
-    }
-    if (error.status === 429) {
-      return 'Limite de tentativas ou intervalo de reenvio atingido. Aguarde antes de tentar novamente.'
-    }
-    if (error.status === 503) {
-      return 'Não foi possível enviar o e-mail de verificação agora. Tente novamente em instantes.'
-    }
+    if (error.status === 400) return t.login.errors.tokenInvalid
+    if (error.status === 404) return t.login.errors.tokenNotFound
+    if (error.status === 410) return t.login.errors.tokenExpired
+    if (error.status === 429) return t.login.errors.tokenRateLimit
+    if (error.status === 503) return t.login.errors.tokenDelivery
+    if (error.status === 0) return t.common.networkError
     return error.message
   }
 
-  return 'Erro ao validar o código de verificação.'
+  return t.login.errors.genericVerification
 }
 
-export const mapRecoveryError = (error: unknown): string => {
+export const mapRecoveryError = (
+  error: unknown,
+  t: TranslationDictionary,
+): string => {
   if (error instanceof ApiError) {
-    if (error.status === 400) {
-      return 'Código inválido ou expirado. Solicite um novo código e tente novamente.'
-    }
-    if (error.status === 0) {
-      return error.message
-    }
+    if (error.status === 400) return t.login.errors.recoveryInvalid
+    if (error.status === 0) return t.common.networkError
     return error.message
   }
 
-  return 'Não foi possível concluir a recuperação de senha.'
+  return t.login.errors.genericRecovery
 }

@@ -1,6 +1,7 @@
 'use client'
 
 import { useId, useState } from 'react'
+import { useLanguageContext } from '@/contexts/LanguageContext'
 import type { TextInputProps } from './types'
 
 export const TextInput = ({
@@ -15,6 +16,7 @@ export const TextInput = ({
 }: TextInputProps) => {
   const generatedId = useId()
   const inputId = id ?? generatedId
+  const { t } = useLanguageContext()
   const [showPassword, setShowPassword] = useState(false)
 
   const isPassword = type === 'password'
@@ -66,7 +68,9 @@ export const TextInput = ({
             type='button'
             onClick={() => setShowPassword((prev) => !prev)}
             className='text-muted hover:text-foreground absolute right-3 inline-flex cursor-pointer items-center justify-center rounded-lg p-1 transition-colors'
-            aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+            aria-label={
+              showPassword ? t.common.hidePassword : t.common.showPassword
+            }
           >
             {showPassword ? (
               <svg

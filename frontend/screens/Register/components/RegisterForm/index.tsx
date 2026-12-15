@@ -4,6 +4,9 @@ import type { FormEvent } from 'react'
 import { Button } from '@/components/Button'
 import { ErrorBanner } from '@/components/ErrorBanner'
 import { TextInput } from '@/components/TextInput'
+import { useLanguageContext } from '@/contexts/LanguageContext'
+import { formatMessage } from '@/i18n'
+import { MIN_PASSWORD_LENGTH } from '@/utils/validation'
 import { PasswordStrengthMeter } from '../PasswordStrengthMeter'
 import type { RegisterFormProps } from './types'
 
@@ -15,6 +18,8 @@ export const RegisterForm = ({
   onChange,
   onSubmit,
 }: RegisterFormProps) => {
+  const { t } = useLanguageContext()
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     onSubmit()
@@ -25,11 +30,11 @@ export const RegisterForm = ({
       {error && <ErrorBanner message={error} />}
 
       <TextInput
-        label='Nome completo'
+        label={t.register.form.nameLabel}
         type='text'
         name='name'
         autoComplete='name'
-        placeholder='Ex.: Natan Silva'
+        placeholder={t.register.form.namePlaceholder}
         value={values.name}
         onChange={(event) => onChange('name', event.target.value)}
         error={fieldErrors.name}
@@ -48,11 +53,11 @@ export const RegisterForm = ({
       />
 
       <TextInput
-        label='E-mail'
+        label={t.register.form.emailLabel}
         type='email'
         name='email'
         autoComplete='email'
-        placeholder='voce@exemplo.com'
+        placeholder={t.register.form.emailPlaceholder}
         value={values.email}
         onChange={(event) => onChange('email', event.target.value)}
         error={fieldErrors.email}
@@ -76,11 +81,13 @@ export const RegisterForm = ({
 
       <div className='flex flex-col gap-1'>
         <TextInput
-          label='Senha'
+          label={t.register.form.passwordLabel}
           type='password'
           name='password'
           autoComplete='new-password'
-          placeholder='Mínimo de 8 caracteres'
+          placeholder={formatMessage(t.register.form.passwordPlaceholder, {
+            min: MIN_PASSWORD_LENGTH,
+          })}
           value={values.password}
           onChange={(event) => onChange('password', event.target.value)}
           error={fieldErrors.password}
@@ -101,11 +108,11 @@ export const RegisterForm = ({
       </div>
 
       <TextInput
-        label='Confirmar senha'
+        label={t.register.form.confirmPasswordLabel}
         type='password'
         name='confirmPassword'
         autoComplete='new-password'
-        placeholder='Repita sua senha'
+        placeholder={t.register.form.confirmPasswordPlaceholder}
         value={values.confirmPassword}
         onChange={(event) => onChange('confirmPassword', event.target.value)}
         error={fieldErrors.confirmPassword}
@@ -131,10 +138,10 @@ export const RegisterForm = ({
         variant='emerald'
         fullWidth
         isLoading={isSubmitting}
-        loadingLabel='Criando sua conta...'
+        loadingLabel={t.register.form.submittingButton}
         className='mt-1'
       >
-        Criar minha conta
+        {t.register.form.submitButton}
       </Button>
     </form>
   )

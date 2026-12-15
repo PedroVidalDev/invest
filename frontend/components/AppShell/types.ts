@@ -10,10 +10,9 @@ export type AppNavId =
 
 export interface AppNavItem {
   id: AppNavId
-  label: string
   href?: string
   mobileVisible?: boolean
-  badge?: string
+  comingSoon?: boolean
 }
 
 export interface AppShellProps {

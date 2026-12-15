@@ -1,5 +1,7 @@
 'use client'
 
+import { useLanguageContext } from '@/contexts/LanguageContext'
+import { formatMessage } from '@/i18n'
 import { CATEGORY_STYLE_MAP } from '../../consts'
 import {
   formatAllocationPercent,
@@ -90,87 +92,100 @@ export const AssetTypeCards = ({
   selectedCategory,
   hideValues,
   onSelectCategory,
-}: AssetTypeCardsProps) => (
-  <section
-    aria-label='Patrimônio separado por tipo de ativo'
-    className='grid h-full grid-cols-1 gap-4 sm:grid-cols-2'
-  >
-    {items.map((item) => {
-      const style = CATEGORY_STYLE_MAP[item.category]
-      const isSelected = selectedCategory === item.category
-      const isPositive = item.monthlyChangePercent >= 0
+}: AssetTypeCardsProps) => {
+  const { language, t } = useLanguageContext()
 
-      return (
-        <button
-          key={item.category}
-          type='button'
-          onClick={() => onSelectCategory(isSelected ? 'all' : item.category)}
-          aria-pressed={isSelected}
-          className={[
-            'bg-surface/95 shadow-invest-card group flex cursor-pointer flex-col justify-between rounded-3xl border p-5 text-left backdrop-blur-xl transition-all duration-150',
-            isSelected
-              ? 'border-primary ring-primary/25 ring-2'
-              : 'border-border-subtle hover:border-primary/50',
-          ].join(' ')}
-        >
-          <div className='flex items-start justify-between gap-3'>
-            <div className='flex items-center gap-3'>
+  return (
+    <section
+      aria-label={t.dashboard.assetTypes.sectionAriaLabel}
+      className='grid h-full grid-cols-1 gap-4 sm:grid-cols-2'
+    >
+      {items.map((item) => {
+        const style = CATEGORY_STYLE_MAP[item.category]
+        const copy = t.dashboard.assetTypes.items[item.category]
+        const isSelected = selectedCategory === item.category
+        const isPositive = item.monthlyChangePercent >= 0
+
+        return (
+          <button
+            key={item.category}
+            type='button'
+            onClick={() => onSelectCategory(isSelected ? 'all' : item.category)}
+            aria-pressed={isSelected}
+            className={[
+              'bg-surface/95 shadow-invest-card group flex cursor-pointer flex-col justify-between rounded-3xl border p-5 text-left backdrop-blur-xl transition-all duration-150',
+              isSelected
+                ? 'border-primary ring-primary/25 ring-2'
+                : 'border-border-subtle hover:border-primary/50',
+            ].join(' ')}
+          >
+            <div className='flex items-start justify-between gap-3'>
+              <div className='flex items-center gap-3'>
+                <span
+                  className={`${style.iconBgClass} inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border`}
+                >
+                  {renderCategoryIcon(item.category)}
+                </span>
+                <div className='min-w-0'>
+                  <p className='text-foreground text-sm font-semibold'>
+                    {copy.label}
+                  </p>
+                  <p className='text-muted truncate text-[11px]'>
+                    {copy.subtitle}
+                  </p>
+                </div>
+              </div>
+
               <span
-                className={`${style.iconBgClass} inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border`}
+                className={[
+                  'shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold tabular-nums',
+                  isPositive
+                    ? 'bg-accent-emerald/15 text-accent-emerald'
+                    : 'bg-error-surface text-error-text',
+                ].join(' ')}
               >
-                {renderCategoryIcon(item.category)}
+                {formatPercentSigned(item.monthlyChangePercent, language)}
               </span>
-              <div className='min-w-0'>
-                <p className='text-foreground text-sm font-semibold'>
-                  {item.label}
+            </div>
+
+            <div className='mt-6'>
+              <div className='flex items-baseline justify-between gap-2'>
+                <p className='text-foreground text-2xl font-bold tracking-tight tabular-nums'>
+                  {hideValues
+                    ? MASKED_VALUE
+                    : formatCurrencyBRL(item.amount, language)}
                 </p>
-                <p className='text-muted truncate text-[11px]'>
-                  {item.subtitle}
-                </p>
+                <span className='text-muted text-xs font-medium tabular-nums'>
+                  {formatAllocationPercent(item.allocationPercent, language)}
+                </span>
+              </div>
+
+              {/* Allocation Progress Bar */}
+              <div className='bg-surface-elevated mt-3 h-1.5 w-full overflow-hidden rounded-full'>
+                <div
+                  className={`${style.barClass} h-full rounded-full transition-all duration-300`}
+                  style={{
+                    width: `${Math.min(item.allocationPercent * 2.2, 100)}%`,
+                  }}
+                />
+              </div>
+
+              <div className='mt-2.5 flex items-center justify-between text-[11px]'>
+                <span className='text-muted'>
+                  {formatMessage(t.dashboard.assetTypes.assetsCount, {
+                    count: item.assetCount,
+                  })}
+                </span>
+                <span className='text-primary font-medium opacity-85 transition-opacity group-hover:opacity-100'>
+                  {isSelected
+                    ? t.dashboard.assetTypes.activeFilter
+                    : t.dashboard.assetTypes.filterTable}
+                </span>
               </div>
             </div>
-
-            <span
-              className={[
-                'shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold tabular-nums',
-                isPositive
-                  ? 'bg-accent-emerald/15 text-accent-emerald'
-                  : 'bg-error-surface text-error-text',
-              ].join(' ')}
-            >
-              {formatPercentSigned(item.monthlyChangePercent)}
-            </span>
-          </div>
-
-          <div className='mt-6'>
-            <div className='flex items-baseline justify-between gap-2'>
-              <p className='text-foreground text-2xl font-bold tracking-tight tabular-nums'>
-                {hideValues ? MASKED_VALUE : formatCurrencyBRL(item.amount)}
-              </p>
-              <span className='text-muted text-xs font-medium tabular-nums'>
-                {formatAllocationPercent(item.allocationPercent)}
-              </span>
-            </div>
-
-            {/* Allocation Progress Bar */}
-            <div className='bg-surface-elevated mt-3 h-1.5 w-full overflow-hidden rounded-full'>
-              <div
-                className={`${style.barClass} h-full rounded-full transition-all duration-300`}
-                style={{
-                  width: `${Math.min(item.allocationPercent * 2.2, 100)}%`,
-                }}
-              />
-            </div>
-
-            <div className='mt-2.5 flex items-center justify-between text-[11px]'>
-              <span className='text-muted'>{item.assetCount} ativos</span>
-              <span className='text-primary font-medium opacity-85 transition-opacity group-hover:opacity-100'>
-                {isSelected ? 'Filtro ativo' : 'Filtrar tabela →'}
-              </span>
-            </div>
-          </div>
-        </button>
-      )
-    })}
-  </section>
-)
+          </button>
+        )
+      })}
+    </section>
+  )
+}

@@ -4,7 +4,6 @@ export type TimeframeKey = '1D' | '1S' | '1M' | '3M' | '1A' | 'TODOS'
 
 export interface TimeframeSeries {
   key: TimeframeKey
-  periodLabel: string
   deltaAmount: number
   deltaPercent: number
   points: number[]
@@ -12,22 +11,25 @@ export interface TimeframeSeries {
 
 export interface EquityByTypeItem {
   category: AssetCategory
-  label: string
-  subtitle: string
   amount: number
   allocationPercent: number
   monthlyChangePercent: number
   assetCount: number
 }
 
+export type MarketAssetLiquidityKey = 'liquidityD0' | 'liquidityD1'
+export type MarketAssetNameKey = 'treasurySelicName' | 'treasuryIpcaName'
+
 export interface MarketAssetItem {
   id: string
   ticker: string
-  name: string
+  name?: string
+  nameKey?: MarketAssetNameKey
   category: AssetCategory
   price: number
   change24h: number
-  volumeLabel: string
+  volumeLabel?: string
+  liquidityKey?: MarketAssetLiquidityKey
   sparkline: number[]
   defaultFavorite?: boolean
 }

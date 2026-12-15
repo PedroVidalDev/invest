@@ -1,3 +1,6 @@
+'use client'
+
+import { useLanguageContext } from '@/contexts/LanguageContext'
 import { STRENGTH_BAR_INDEXES, STRENGTH_LEVEL_MAP } from './consts'
 import { evaluatePasswordStrength } from './helpers'
 import type { PasswordStrengthMeterProps } from './types'
@@ -5,6 +8,8 @@ import type { PasswordStrengthMeterProps } from './types'
 export const PasswordStrengthMeter = ({
   password,
 }: PasswordStrengthMeterProps) => {
+  const { t } = useLanguageContext()
+
   if (!password) return null
 
   const level = evaluatePasswordStrength(password)
@@ -24,10 +29,12 @@ export const PasswordStrengthMeter = ({
         ))}
       </div>
       <div className='flex items-center justify-between text-[11px]'>
-        <span className='text-muted'>Força da senha</span>
-        <span className={`${config.textClass} font-semibold`}>
-          {config.label}
-        </span>
+        <span className='text-muted'>{t.register.strength.label}</span>
+        {config.labelKey && (
+          <span className={`${config.textClass} font-semibold`}>
+            {t.register.strength[config.labelKey]}
+          </span>
+        )}
       </div>
     </div>
   )

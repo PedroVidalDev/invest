@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuthContext } from '@/contexts/AuthContext'
+import { useLanguageContext } from '@/contexts/LanguageContext'
 import { ApiError } from '@/services/client'
 import { createVerificationToken, verifyAccountToken } from '@/services/token'
 import { createUser } from '@/services/user'
@@ -30,6 +31,7 @@ const INITIAL_REGISTER_VALUES: RegisterFormValues = {
 export const useRegister = () => {
   const router = useRouter()
   const { signIn, refreshUser } = useAuthContext()
+  const { t } = useLanguageContext()
 
   const [step, setStep] = useState<RegisterStep>('form')
   const [values, setValues] = useState<RegisterFormValues>(
@@ -63,7 +65,7 @@ export const useRegister = () => {
   )
 
   const handleSubmit = useCallback(async () => {
-    const errors = validateRegisterForm(values)
+    const errors = validateRegisterForm(values, t)
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors)
       return
@@ -93,21 +95,19 @@ export const useRegister = () => {
       try {
         await createVerificationToken()
         setCooldownSeconds(DEFAULT_RESEND_COOLDOWN_SECONDS)
-        setSuccessMessage(
-          'Conta criada! Enviamos um código de 6 dígitos para confirmar seu e-mail.',
-        )
+        setSuccessMessage(t.register.messages.createdAndSent)
       } catch (tokenError) {
         if (tokenError instanceof ApiError && tokenError.status === 429) {
           setCooldownSeconds(parseCooldownSeconds(tokenError.message))
         }
-        setError(mapVerificationError(tokenError))
+        setError(mapVerificationError(tokenError, t))
       }
     } catch (registerError) {
-      setError(mapRegisterError(registerError))
+      setError(mapRegisterError(registerError, t))
     } finally {
       setIsSubmitting(false)
     }
-  }, [signIn, values])
+  }, [signIn, t, values])
 
   const handleVerifyCode = useCallback(
     async (code: string) => {
@@ -120,12 +120,12 @@ export const useRegister = () => {
         await refreshUser()
         router.push('/dashboard')
       } catch (verifyError) {
-        setError(mapVerificationError(verifyError))
+        setError(mapVerificationError(verifyError, t))
       } finally {
         setIsSubmitting(false)
       }
     },
-    [refreshUser, router],
+    [refreshUser, router, t],
   )
 
   const handleResendVerification = useCallback(async () => {
@@ -136,16 +136,16 @@ export const useRegister = () => {
     try {
       await createVerificationToken()
       setCooldownSeconds(DEFAULT_RESEND_COOLDOWN_SECONDS)
-      setSuccessMessage('Novo código enviado com sucesso. Confira seu e-mail.')
+      setSuccessMessage(t.register.messages.verificationResent)
     } catch (resendError) {
       if (resendError instanceof ApiError && resendError.status === 429) {
         setCooldownSeconds(parseCooldownSeconds(resendError.message))
       }
-      setError(mapVerificationError(resendError))
+      setError(mapVerificationError(resendError, t))
     } finally {
       setIsResending(false)
     }
-  }, [])
+  }, [t])
 
   const skipVerification = useCallback(() => {
     router.push('/dashboard')

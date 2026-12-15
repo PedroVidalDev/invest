@@ -1,4 +1,5 @@
 import { BrandLogo } from '@/components/BrandLogo'
+import { LanguageToggle } from '@/components/LanguageToggle'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { MobileBottomNav } from './components/MobileBottomNav'
 import { VerticalNav } from './components/VerticalNav'
@@ -17,9 +18,12 @@ export const AppShell = ({
 
     <div className='flex min-w-0 flex-1 flex-col pb-20 lg:pb-0'>
       {/* Mobile Top Bar */}
-      <div className='border-border-subtle/70 bg-surface/80 sticky top-0 z-20 flex items-center justify-between border-b px-4 py-3 backdrop-blur-xl lg:hidden'>
+      <div className='border-border-subtle/70 bg-surface/80 sticky top-0 z-20 flex items-center justify-between gap-2 border-b px-4 py-3 backdrop-blur-xl lg:hidden'>
         <BrandLogo size='sm' />
-        <ThemeToggle />
+        <div className='flex items-center gap-2'>
+          <LanguageToggle />
+          <ThemeToggle />
+        </div>
       </div>
 
       {/* Main Content Workspace */}

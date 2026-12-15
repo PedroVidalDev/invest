@@ -10,6 +10,8 @@ import {
 import { Button } from '@/components/Button'
 import { ErrorBanner } from '@/components/ErrorBanner'
 import { SuccessBanner } from '@/components/SuccessBanner'
+import { useLanguageContext } from '@/contexts/LanguageContext'
+import { formatMessage } from '@/i18n'
 import { CODE_LENGTH, formatCooldown, sanitizeDigits } from './helpers'
 import type { VerificationCodeFormProps } from './types'
 
@@ -23,8 +25,9 @@ export const VerificationCodeForm = ({
   onSubmit,
   onResend,
   onSkip,
-  skipLabel = 'Verificar depois e ir para o painel',
+  skipLabel,
 }: VerificationCodeFormProps) => {
+  const { t } = useLanguageContext()
   const [digits, setDigits] = useState<string[]>(() =>
     Array.from({ length: CODE_LENGTH }, () => ''),
   )
@@ -93,9 +96,9 @@ export const VerificationCodeForm = ({
     <form onSubmit={handleSubmit} className='flex flex-col gap-5' noValidate>
       <div className='bg-surface-elevated/70 border-border-subtle rounded-2xl border p-4'>
         <p className='text-muted text-xs leading-relaxed'>
-          Enviamos um código de 6 dígitos para{' '}
-          <span className='text-foreground font-semibold'>{email}</span>. Digite
-          o código abaixo para confirmar sua conta.
+          {t.verification.descriptionPrefix}{' '}
+          <span className='text-foreground font-semibold'>{email}</span>.{' '}
+          {t.verification.descriptionSuffix}
         </p>
       </div>
 
@@ -104,7 +107,7 @@ export const VerificationCodeForm = ({
 
       <div className='flex flex-col gap-2'>
         <span className='text-foreground/90 text-xs font-medium'>
-          Código de verificação
+          {t.verification.codeLabel}
         </span>
         <div className='grid grid-cols-6 gap-1.5 sm:gap-2.5'>
           {digits.map((digit, index) => (
@@ -121,7 +124,10 @@ export const VerificationCodeForm = ({
               onChange={(event) => updateDigit(index, event.target.value)}
               onKeyDown={(event) => handleKeyDown(index, event)}
               onPaste={handlePaste}
-              aria-label={`Dígito ${index + 1} de ${CODE_LENGTH}`}
+              aria-label={formatMessage(t.verification.digitAriaLabel, {
+                index: index + 1,
+                total: CODE_LENGTH,
+              })}
               className='bg-surface-input border-border-subtle text-foreground focus:border-primary focus:ring-primary/25 h-12 w-full rounded-xl border text-center text-base font-semibold tabular-nums transition-colors outline-none focus:ring-2 sm:h-13 sm:text-lg'
             />
           ))}
@@ -134,9 +140,9 @@ export const VerificationCodeForm = ({
         fullWidth
         disabled={!isComplete}
         isLoading={isSubmitting}
-        loadingLabel='Verificando código...'
+        loadingLabel={t.verification.confirmingButton}
       >
-        Confirmar e-mail
+        {t.verification.confirmButton}
       </Button>
 
       <div className='flex flex-col items-center gap-2 pt-1'>
@@ -147,10 +153,12 @@ export const VerificationCodeForm = ({
           className='text-primary hover:text-hover disabled:text-muted cursor-pointer text-xs font-medium transition-colors disabled:cursor-not-allowed'
         >
           {isResending
-            ? 'Reenviando código...'
+            ? t.verification.resending
             : cooldownSeconds > 0
-              ? `Reenviar código em ${formatCooldown(cooldownSeconds)}`
-              : 'Não recebeu? Reenviar código'}
+              ? formatMessage(t.verification.resendCountdown, {
+                  time: formatCooldown(cooldownSeconds),
+                })
+              : t.verification.resendAction}
         </button>
 
         {onSkip && (
@@ -159,7 +167,7 @@ export const VerificationCodeForm = ({
             onClick={onSkip}
             className='text-muted hover:text-foreground cursor-pointer text-xs transition-colors'
           >
-            {skipLabel}
+            {skipLabel ?? t.verification.defaultSkipLabel}
           </button>
         )}
       </div>

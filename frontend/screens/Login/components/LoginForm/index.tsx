@@ -5,6 +5,7 @@ import { Button } from '@/components/Button'
 import { ErrorBanner } from '@/components/ErrorBanner'
 import { SuccessBanner } from '@/components/SuccessBanner'
 import { TextInput } from '@/components/TextInput'
+import { useLanguageContext } from '@/contexts/LanguageContext'
 import type { LoginFormProps } from './types'
 
 export const LoginForm = ({
@@ -17,6 +18,8 @@ export const LoginForm = ({
   onSubmit,
   onForgotPassword,
 }: LoginFormProps) => {
+  const { t } = useLanguageContext()
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     onSubmit()
@@ -28,11 +31,11 @@ export const LoginForm = ({
       {successMessage && <SuccessBanner message={successMessage} />}
 
       <TextInput
-        label='E-mail'
+        label={t.login.form.emailLabel}
         type='email'
         name='email'
         autoComplete='email'
-        placeholder='voce@exemplo.com'
+        placeholder={t.login.form.emailPlaceholder}
         value={values.email}
         onChange={(event) => onChange('email', event.target.value)}
         error={fieldErrors.email}
@@ -56,11 +59,11 @@ export const LoginForm = ({
 
       <div className='flex flex-col gap-1.5'>
         <TextInput
-          label='Senha'
+          label={t.login.form.passwordLabel}
           type='password'
           name='password'
           autoComplete='current-password'
-          placeholder='Digite sua senha'
+          placeholder={t.login.form.passwordPlaceholder}
           value={values.password}
           onChange={(event) => onChange('password', event.target.value)}
           error={fieldErrors.password}
@@ -84,7 +87,7 @@ export const LoginForm = ({
             onClick={onForgotPassword}
             className='text-primary hover:text-hover cursor-pointer text-xs font-medium transition-colors'
           >
-            Esqueci minha senha
+            {t.login.form.forgotPassword}
           </button>
         </div>
       </div>
@@ -94,10 +97,10 @@ export const LoginForm = ({
         variant='primary'
         fullWidth
         isLoading={isSubmitting}
-        loadingLabel='Entrando...'
+        loadingLabel={t.login.form.submittingButton}
         className='mt-1'
       >
-        Entrar na minha conta
+        {t.login.form.submitButton}
       </Button>
     </form>
   )

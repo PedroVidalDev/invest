@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuthContext } from '@/contexts/AuthContext'
+import { useLanguageContext } from '@/contexts/LanguageContext'
 import { ApiError } from '@/services/client'
 import {
   confirmPasswordRecovery,
@@ -43,6 +44,7 @@ const INITIAL_RECOVERY_VALUES: RecoveryFormValues = {
 export const useLogin = () => {
   const router = useRouter()
   const { signIn, refreshUser } = useAuthContext()
+  const { t } = useLanguageContext()
 
   const [step, setStep] = useState<LoginStep>('credentials')
   const [loginValues, setLoginValues] =
@@ -91,7 +93,7 @@ export const useLogin = () => {
   )
 
   const handleLoginSubmit = useCallback(async () => {
-    const errors = validateLoginForm(loginValues)
+    const errors = validateLoginForm(loginValues, t)
     if (Object.keys(errors).length > 0) {
       setLoginErrors(errors)
       return
@@ -119,25 +121,21 @@ export const useLogin = () => {
       try {
         await createVerificationToken()
         setCooldownSeconds(DEFAULT_RESEND_COOLDOWN_SECONDS)
-        setSuccessMessage(
-          'Enviamos um código de verificação para o seu e-mail.',
-        )
+        setSuccessMessage(t.login.messages.verificationSent)
       } catch (tokenError) {
         if (tokenError instanceof ApiError && tokenError.status === 429) {
           setCooldownSeconds(parseCooldownSeconds(tokenError.message))
-          setSuccessMessage(
-            'Já existe um código recente enviado para o seu e-mail. Verifique sua caixa de entrada.',
-          )
+          setSuccessMessage(t.login.messages.verificationExisting)
         } else {
-          setError(mapVerificationError(tokenError))
+          setError(mapVerificationError(tokenError, t))
         }
       }
     } catch (loginError) {
-      setError(mapLoginError(loginError))
+      setError(mapLoginError(loginError, t))
     } finally {
       setIsSubmitting(false)
     }
-  }, [loginValues, router, signIn])
+  }, [loginValues, router, signIn, t])
 
   const handleVerifyCode = useCallback(
     async (code: string) => {
@@ -150,12 +148,12 @@ export const useLogin = () => {
         await refreshUser()
         router.push('/dashboard')
       } catch (verifyError) {
-        setError(mapVerificationError(verifyError))
+        setError(mapVerificationError(verifyError, t))
       } finally {
         setIsSubmitting(false)
       }
     },
-    [refreshUser, router],
+    [refreshUser, router, t],
   )
 
   const handleResendVerification = useCallback(async () => {
@@ -166,16 +164,16 @@ export const useLogin = () => {
     try {
       await createVerificationToken()
       setCooldownSeconds(DEFAULT_RESEND_COOLDOWN_SECONDS)
-      setSuccessMessage('Novo código enviado com sucesso. Confira seu e-mail.')
+      setSuccessMessage(t.login.messages.verificationResent)
     } catch (resendError) {
       if (resendError instanceof ApiError && resendError.status === 429) {
         setCooldownSeconds(parseCooldownSeconds(resendError.message))
       }
-      setError(mapVerificationError(resendError))
+      setError(mapVerificationError(resendError, t))
     } finally {
       setIsResending(false)
     }
-  }, [])
+  }, [t])
 
   const openRecovery = useCallback(() => {
     setStep('recovery')
@@ -198,7 +196,7 @@ export const useLogin = () => {
 
   const handleRequestRecovery = useCallback(async () => {
     if (!recoveryValues.email.trim() || !isValidEmail(recoveryValues.email)) {
-      setRecoveryErrors({ email: 'Informe um e-mail válido.' })
+      setRecoveryErrors({ email: t.login.validation.emailInvalid })
       return
     }
 
@@ -209,18 +207,16 @@ export const useLogin = () => {
     try {
       await requestPasswordRecovery(normalizeEmail(recoveryValues.email))
       setRecoveryCodeSent(true)
-      setSuccessMessage(
-        'Se o e-mail estiver cadastrado, enviamos um código de 6 dígitos para redefinir sua senha.',
-      )
+      setSuccessMessage(t.login.messages.recoverySent)
     } catch (recoveryError) {
-      setError(mapRecoveryError(recoveryError))
+      setError(mapRecoveryError(recoveryError, t))
     } finally {
       setIsSubmitting(false)
     }
-  }, [recoveryValues.email])
+  }, [recoveryValues.email, t])
 
   const handleConfirmRecovery = useCallback(async () => {
-    const errors = validateRecoveryConfirmForm(recoveryValues)
+    const errors = validateRecoveryConfirmForm(recoveryValues, t)
     if (Object.keys(errors).length > 0) {
       setRecoveryErrors(errors)
       return
@@ -241,15 +237,13 @@ export const useLogin = () => {
       setLoginValues({ email: normalizedEmail, password: '' })
       setStep('credentials')
       setRecoveryCodeSent(false)
-      setSuccessMessage(
-        'Senha redefinida com sucesso! Entre agora com sua nova senha.',
-      )
+      setSuccessMessage(t.login.messages.recoverySuccess)
     } catch (confirmError) {
-      setError(mapRecoveryError(confirmError))
+      setError(mapRecoveryError(confirmError, t))
     } finally {
       setIsSubmitting(false)
     }
-  }, [recoveryValues])
+  }, [recoveryValues, t])
 
   const skipVerification = useCallback(() => {
     router.push('/dashboard')

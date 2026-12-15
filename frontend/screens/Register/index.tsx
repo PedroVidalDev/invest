@@ -3,10 +3,12 @@
 import Link from 'next/link'
 import { AuthShell } from '@/components/AuthShell'
 import { VerificationCodeForm } from '@/components/VerificationCodeForm'
+import { useLanguageContext } from '@/contexts/LanguageContext'
 import { RegisterForm } from './components/RegisterForm'
 import { useRegister } from './hooks/useRegister'
 
 export const Register = () => {
+  const { t } = useLanguageContext()
   const {
     step,
     values,
@@ -25,26 +27,23 @@ export const Register = () => {
   } = useRegister()
 
   const isVerifyStep = step === 'verify'
+  const headerCopy = t.register.steps[step]
 
   return (
     <AuthShell
       activeTab='register'
-      title={isVerifyStep ? 'Confirme seu e-mail' : 'Crie sua conta'}
-      subtitle={
-        isVerifyStep
-          ? 'Digite o código enviado para ativar sua conta com segurança.'
-          : 'Comece a organizar sua carteira e acompanhar seu patrimônio agora.'
-      }
+      title={headerCopy.title}
+      subtitle={headerCopy.subtitle}
       showTabSwitcher={!isVerifyStep}
       footer={
         !isVerifyStep ? (
           <p className='text-muted'>
-            Já possui uma conta?{' '}
+            {t.register.form.hasAccountPrompt}{' '}
             <Link
               href='/login'
               className='text-primary hover:text-hover font-semibold transition-colors'
             >
-              Fazer login
+              {t.register.form.loginLink}
             </Link>
           </p>
         ) : undefined

@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useState } from 'react'
 import { AppShell } from '@/components/AppShell'
+import { useLanguageContext } from '@/contexts/LanguageContext'
+import { formatMessage } from '@/i18n'
 import { getHideValues, saveHideValues } from '@/storage/privacy'
 import { AssetTypeCards } from './components/AssetTypeCards'
 import { MarketAssetsTable } from './components/MarketAssetsTable'
@@ -24,6 +26,7 @@ const INITIAL_FAVORITE_IDS = new Set(
 )
 
 export const Dashboard = () => {
+  const { t } = useLanguageContext()
   const breakdownPanelId = useId()
   const [hideValues, setHideValues] = useState(false)
   const [isBreakdownOpen, setIsBreakdownOpen] = useState(false)
@@ -68,15 +71,15 @@ export const Dashboard = () => {
   return (
     <AppShell
       activeNav='dashboard'
-      title='Olá, Natan'
-      subtitle='Seu futuro financeiro começa agora.'
+      title={formatMessage(t.dashboard.greeting, { name: 'Natan' })}
+      subtitle={t.common.brandTagline}
       headerAction={
         <span className='bg-surface/90 border-border-subtle text-muted inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium'>
           <span
             className='bg-accent-emerald h-2 w-2 rounded-full'
             aria-hidden='true'
           />
-          <span>Mercado em tempo real</span>
+          <span>{t.dashboard.realtimeBadge}</span>
         </span>
       }
     >

@@ -1,11 +1,19 @@
-export const formatCurrencyBRL = (value: number): string =>
-  new Intl.NumberFormat('pt-BR', {
+import type { AppLanguage } from '@/storage/language'
+
+export const formatCurrencyBRL = (
+  value: number,
+  locale: AppLanguage = 'pt-BR',
+): string =>
+  new Intl.NumberFormat(locale, {
     style: 'currency',
     currency: 'BRL',
   }).format(value)
 
-export const formatPercentSigned = (value: number): string => {
-  const formatted = new Intl.NumberFormat('pt-BR', {
+export const formatPercentSigned = (
+  value: number,
+  locale: AppLanguage = 'pt-BR',
+): string => {
+  const formatted = new Intl.NumberFormat(locale, {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(Math.abs(value))
@@ -13,8 +21,11 @@ export const formatPercentSigned = (value: number): string => {
   return `${prefix}${formatted}%`
 }
 
-export const formatAllocationPercent = (value: number): string =>
-  `${new Intl.NumberFormat('pt-BR', {
+export const formatAllocationPercent = (
+  value: number,
+  locale: AppLanguage = 'pt-BR',
+): string =>
+  `${new Intl.NumberFormat(locale, {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
   }).format(value)}%`
