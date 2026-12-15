@@ -677,4 +677,84 @@ export const ptBR = {
     savedLocallyHint:
       'Suas preferências são aplicadas imediatamente e salvas no navegador.',
   },
+  alerts: {
+    title: 'Alertas',
+    subtitle:
+      'Acompanhe seus alertas ativos e rodados para venda automática quando o ativo atingir o alvo.',
+    addButton: 'Adicionar alerta',
+    tableTitle: 'Lista de alertas',
+    countLabel: '{count} alertas',
+    createdBanner: 'Alerta cadastrado para {ticker} com sucesso!',
+    columns: {
+      asset: 'Ativo',
+      rule: 'Regra e valor alvo',
+      sellAction: 'Venda configurada',
+      status: 'Status',
+      actions: 'Ações',
+    },
+    kinds: {
+      stock: 'Ação',
+      crypto: 'Cripto',
+    },
+    conditions: {
+      ABOVE: 'Acima de',
+      BELOW: 'Abaixo de',
+    },
+    statuses: {
+      active: 'Ativo',
+      triggered: 'Rodado',
+    },
+    destinationUnapplied: 'Não aplicado',
+    emptyTitle: 'Nenhum alerta cadastrado',
+    emptyDescription:
+      'Clique em "Adicionar alerta" para configurar seu primeiro gatilho de preço.',
+    menu: {
+      title: 'Ações do alerta ({ticker})',
+      subtitle: 'Escolha o que deseja fazer com este alerta.',
+      closeAria: 'Fechar menu do alerta',
+      edit: 'Editar',
+      editDescription: 'Altere valor alvo, regra ou quantidade de venda.',
+      delete: 'Excluir',
+      deleteDescription: 'Remover este alerta permanentemente.',
+    },
+    confirmDelete: {
+      title: 'Excluir alerta',
+      description:
+        'Tem certeza que deseja excluir o alerta configurado para {ticker}?',
+      confirmButton: 'Confirmar exclusão',
+      cancelButton: 'Cancelar',
+      closeAria: 'Fechar confirmação de exclusão',
+    },
+    form: {
+      addTitle: 'Novo alerta',
+      addSubtitle:
+        'Selecione o tipo de investimento para configurar o gatilho de preço e venda.',
+      editTitle: 'Editar alerta',
+      editSubtitle:
+        'Atualize a regra, o valor alvo ou a quantidade configurada para venda.',
+      closeAria: 'Fechar formulário de alerta',
+      investmentTypeLabel: 'Tipo de investimento',
+      investmentTypes: {
+        stock: 'Ações',
+        crypto: 'Criptomoedas',
+      },
+      selectTypePrompt:
+        'Escolha Ações ou Criptomoedas acima para exibir os campos do alerta.',
+      ruleLabel: 'Regra do alerta',
+      targetPriceLabel: 'Valor alvo (R$)',
+      targetPricePlaceholder: 'Ex.: 42.00 ou 550000.00',
+      sellQuantityLabel: 'Quanto deve vender',
+      sellQuantityPlaceholder: 'Ex.: 100 ou 0.006',
+      conversionCurrencyLabel: 'Converter para a moeda',
+      stockDestinationNote:
+        'Ao disparar, o valor vendido em ações será creditado em Não aplicado (BRL).',
+      cancelButton: 'Cancelar',
+      saveNewButton: 'Salvar alerta',
+      saveEditButton: 'Salvar alterações',
+      validationSelectType: 'Selecione o tipo de investimento.',
+      validationInvalidTicker: 'Selecione um ativo válido da lista.',
+      validationInvalidValues:
+        'Informe um valor alvo e uma quantidade de venda maiores que zero.',
+    },
+  },
 } as const

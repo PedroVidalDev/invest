@@ -667,4 +667,83 @@ export const enUS: TranslationDictionary = {
     savedLocallyHint:
       'Your preferences take effect immediately and are saved in your browser.',
   },
+  alerts: {
+    title: 'Alerts',
+    subtitle:
+      'Track your active and triggered price alerts configured for automatic selling.',
+    addButton: 'Add alert',
+    tableTitle: 'Alerts list',
+    countLabel: '{count} alerts',
+    createdBanner: 'Alert created for {ticker} successfully!',
+    columns: {
+      asset: 'Asset',
+      rule: 'Rule & target price',
+      sellAction: 'Configured sale',
+      status: 'Status',
+      actions: 'Actions',
+    },
+    kinds: {
+      stock: 'Stock',
+      crypto: 'Crypto',
+    },
+    conditions: {
+      ABOVE: 'Above',
+      BELOW: 'Below',
+    },
+    statuses: {
+      active: 'Active',
+      triggered: 'Triggered',
+    },
+    destinationUnapplied: 'Unapplied Cash',
+    emptyTitle: 'No alerts yet',
+    emptyDescription: 'Click "Add alert" to create your first price trigger.',
+    menu: {
+      title: 'Alert actions ({ticker})',
+      subtitle: 'Choose what you want to do with this alert.',
+      closeAria: 'Close alert actions menu',
+      edit: 'Edit',
+      editDescription: 'Update target price, condition, or sell quantity.',
+      delete: 'Delete',
+      deleteDescription: 'Permanently remove this alert.',
+    },
+    confirmDelete: {
+      title: 'Delete alert',
+      description:
+        'Are you sure you want to delete the alert configured for {ticker}?',
+      confirmButton: 'Confirm delete',
+      cancelButton: 'Cancel',
+      closeAria: 'Close delete confirmation',
+    },
+    form: {
+      addTitle: 'New alert',
+      addSubtitle:
+        'Select the investment type to configure your price rule and sale amount.',
+      editTitle: 'Edit alert',
+      editSubtitle:
+        'Update the rule, target price, or configured sell quantity.',
+      closeAria: 'Close alert form',
+      investmentTypeLabel: 'Investment type',
+      investmentTypes: {
+        stock: 'Stocks',
+        crypto: 'Cryptocurrencies',
+      },
+      selectTypePrompt:
+        'Select Stocks or Cryptocurrencies above to reveal the alert fields.',
+      ruleLabel: 'Alert rule',
+      targetPriceLabel: 'Target price (R$)',
+      targetPricePlaceholder: 'e.g. 42.00 or 550000.00',
+      sellQuantityLabel: 'Quantity to sell',
+      sellQuantityPlaceholder: 'e.g. 100 or 0.006',
+      conversionCurrencyLabel: 'Convert to currency',
+      stockDestinationNote:
+        'When triggered, stock sale proceeds will be credited to Unapplied Cash (BRL).',
+      cancelButton: 'Cancel',
+      saveNewButton: 'Save alert',
+      saveEditButton: 'Save changes',
+      validationSelectType: 'Select an investment type.',
+      validationInvalidTicker: 'Select a valid asset from the list.',
+      validationInvalidValues:
+        'Enter a target price and sell quantity greater than zero.',
+    },
+  },
 }
