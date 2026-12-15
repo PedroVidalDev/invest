@@ -19,8 +19,11 @@ export const TotalEquityCard = ({
   timeframes,
   activeTimeframe,
   hideValues,
+  isBreakdownOpen,
+  breakdownPanelId,
   onSelectTimeframe,
   onToggleHideValues,
+  onToggleBreakdown,
 }: TotalEquityCardProps) => {
   const selectedSeries =
     timeframes.find((item) => item.key === activeTimeframe) ?? timeframes[0]
@@ -53,6 +56,7 @@ export const TotalEquityCard = ({
             type='button'
             onClick={onToggleHideValues}
             aria-label={hideValues ? 'Mostrar valores' : 'Ocultar valores'}
+            aria-pressed={hideValues}
             className='bg-surface-elevated border-border-subtle text-muted hover:text-foreground hover:border-primary/50 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border transition-colors'
           >
             {hideValues ? (
@@ -181,20 +185,65 @@ export const TotalEquityCard = ({
         </div>
       </div>
 
-      {/* Invested vs Profit Summary Strip */}
-      <div className='border-border-subtle mt-5 grid grid-cols-2 gap-3 border-t pt-4'>
-        <div className='bg-surface-elevated/60 rounded-2xl px-3.5 py-2.5'>
-          <p className='text-muted text-[11px]'>Total investido</p>
-          <p className='text-foreground mt-0.5 text-sm font-semibold tabular-nums'>
-            {hideValues ? MASKED_VALUE : formatCurrencyBRL(investedAmount)}
-          </p>
+      {/* Invested vs Profit Summary Strip + Mobile Accordion Trigger */}
+      <div className='border-border-subtle mt-5 border-t pt-4'>
+        <div className='grid grid-cols-2 gap-3'>
+          <div className='bg-surface-elevated/60 rounded-2xl px-3.5 py-2.5'>
+            <p className='text-muted text-[11px]'>Total investido</p>
+            <p className='text-foreground mt-0.5 text-sm font-semibold tabular-nums'>
+              {hideValues ? MASKED_VALUE : formatCurrencyBRL(investedAmount)}
+            </p>
+          </div>
+          <div className='bg-surface-elevated/60 rounded-2xl px-3.5 py-2.5'>
+            <p className='text-muted text-[11px]'>Lucro acumulado</p>
+            <p className='text-accent-emerald mt-0.5 text-sm font-semibold tabular-nums'>
+              {hideValues
+                ? MASKED_VALUE
+                : `+ ${formatCurrencyBRL(profitAmount)}`}
+            </p>
+          </div>
         </div>
-        <div className='bg-surface-elevated/60 rounded-2xl px-3.5 py-2.5'>
-          <p className='text-muted text-[11px]'>Lucro acumulado</p>
-          <p className='text-accent-emerald mt-0.5 text-sm font-semibold tabular-nums'>
-            {hideValues ? MASKED_VALUE : `+ ${formatCurrencyBRL(profitAmount)}`}
-          </p>
-        </div>
+
+        {/* Mobile/Tablet Accordion Toggle for Asset Breakdown */}
+        <button
+          type='button'
+          onClick={onToggleBreakdown}
+          aria-expanded={isBreakdownOpen}
+          aria-controls={breakdownPanelId}
+          className='bg-surface-elevated/80 border-border-subtle hover:border-primary/50 mt-4 flex w-full cursor-pointer items-center justify-between rounded-2xl border px-4 py-3 text-left transition-colors xl:hidden'
+        >
+          <span className='flex items-center gap-2.5'>
+            <span className='flex items-center gap-1' aria-hidden='true'>
+              <span className='bg-primary h-2 w-2 rounded-full' />
+              <span className='bg-accent-emerald h-2 w-2 rounded-full' />
+              <span className='bg-warning-highlight h-2 w-2 rounded-full' />
+              <span className='bg-accent-violet h-2 w-2 rounded-full' />
+            </span>
+            <span className='text-foreground text-xs font-semibold'>
+              {isBreakdownOpen
+                ? 'Ocultar patrimônio por tipo'
+                : 'Ver patrimônio por tipo'}
+            </span>
+          </span>
+
+          <svg
+            viewBox='0 0 24 24'
+            fill='none'
+            className={[
+              'text-muted h-4 w-4 transition-transform duration-200',
+              isBreakdownOpen ? 'rotate-180' : 'rotate-0',
+            ].join(' ')}
+            stroke='currentColor'
+            strokeWidth='2'
+            aria-hidden='true'
+          >
+            <path
+              strokeLinecap='round'
+              strokeLinejoin='round'
+              d='M6 9l6 6 6-6'
+            />
+          </svg>
+        </button>
       </div>
     </section>
   )

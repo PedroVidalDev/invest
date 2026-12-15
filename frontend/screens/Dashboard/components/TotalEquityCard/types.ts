@@ -7,6 +7,9 @@ export interface TotalEquityCardProps {
   timeframes: TimeframeSeries[]
   activeTimeframe: TimeframeKey
   hideValues: boolean
+  isBreakdownOpen: boolean
+  breakdownPanelId: string
   onSelectTimeframe: (key: TimeframeKey) => void
   onToggleHideValues: () => void
+  onToggleBreakdown: () => void
 }
