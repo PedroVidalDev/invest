@@ -1,8 +1,8 @@
-import type { AssetCategory, EquityByTypeItem } from '../../types'
+import type { EquityByTypeItem, MarketAssetCategory } from '../../types'
 
 export interface AssetTypeCardsProps {
   items: EquityByTypeItem[]
-  selectedCategory: AssetCategory | 'all'
+  selectedCategory: MarketAssetCategory | 'all'
   hideValues: boolean
-  onSelectCategory: (category: AssetCategory | 'all') => void
+  onSelectCategory: (category: MarketAssetCategory | 'all') => void
 }

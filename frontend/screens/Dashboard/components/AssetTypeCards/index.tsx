@@ -84,6 +84,24 @@ const renderCategoryIcon = (category: AssetCategory) => {
           />
         </svg>
       )
+    case 'unapplied':
+      return (
+        <svg
+          viewBox='0 0 24 24'
+          fill='none'
+          className='h-4 w-4'
+          stroke='currentColor'
+          strokeWidth='1.9'
+          aria-hidden='true'
+        >
+          <rect x='3' y='6' width='18' height='13' rx='2.5' />
+          <path
+            strokeLinecap='round'
+            strokeLinejoin='round'
+            d='M3 10.5h18M15 14.5h2.5'
+          />
+        </svg>
+      )
   }
 }
 
@@ -103,14 +121,58 @@ export const AssetTypeCards = ({
       {items.map((item) => {
         const style = CATEGORY_STYLE_MAP[item.category]
         const copy = t.dashboard.assetTypes.items[item.category]
-        const isSelected = selectedCategory === item.category
-        const isPositive = item.monthlyChangePercent >= 0
+
+        if (item.category === 'unapplied') {
+          return (
+            <div
+              key={item.category}
+              className='bg-surface/95 border-border-subtle shadow-invest-card flex flex-col justify-between gap-4 rounded-3xl border p-5 backdrop-blur-xl sm:col-span-2 sm:flex-row sm:items-center'
+            >
+              <div className='flex items-center gap-3.5'>
+                <span
+                  className={`${style.iconBgClass} inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border`}
+                >
+                  {renderCategoryIcon(item.category)}
+                </span>
+                <div className='min-w-0'>
+                  <div className='flex flex-wrap items-center gap-2'>
+                    <p className='text-foreground text-sm font-semibold'>
+                      {copy.label}
+                    </p>
+                    <span className='bg-accent-cyan/15 text-accent-cyan rounded-full px-2 py-0.5 text-[10px] font-semibold'>
+                      {t.dashboard.assetTypes.availableForPurchase}
+                    </span>
+                  </div>
+                  <p className='text-muted mt-0.5 text-xs'>{copy.subtitle}</p>
+                </div>
+              </div>
+
+              <div className='flex items-baseline justify-between gap-4 sm:flex-col sm:items-end sm:gap-1'>
+                <p className='text-foreground text-2xl font-bold tracking-tight tabular-nums'>
+                  {hideValues
+                    ? MASKED_VALUE
+                    : formatCurrencyBRL(item.amount, language)}
+                </p>
+                <span className='text-muted text-xs font-medium tabular-nums'>
+                  {formatAllocationPercent(item.allocationPercent, language)}
+                </span>
+              </div>
+            </div>
+          )
+        }
+
+        const marketCategory = item.category
+        const isSelected = selectedCategory === marketCategory
+        const change = item.monthlyChangePercent ?? 0
+        const isPositive = change >= 0
 
         return (
           <button
-            key={item.category}
+            key={marketCategory}
             type='button'
-            onClick={() => onSelectCategory(isSelected ? 'all' : item.category)}
+            onClick={() =>
+              onSelectCategory(isSelected ? 'all' : marketCategory)
+            }
             aria-pressed={isSelected}
             className={[
               'bg-surface/95 shadow-invest-card group flex cursor-pointer flex-col justify-between rounded-3xl border p-5 text-left backdrop-blur-xl transition-all duration-150',
@@ -144,11 +206,11 @@ export const AssetTypeCards = ({
                     : 'bg-error-surface text-error-text',
                 ].join(' ')}
               >
-                {formatPercentSigned(item.monthlyChangePercent, language)}
+                {formatPercentSigned(change, language)}
               </span>
             </div>
 
-            <div className='mt-6'>
+            <div className='mt-5'>
               <div className='flex items-baseline justify-between gap-2'>
                 <p className='text-foreground text-2xl font-bold tracking-tight tabular-nums'>
                   {hideValues
@@ -173,7 +235,7 @@ export const AssetTypeCards = ({
               <div className='mt-2.5 flex items-center justify-between text-[11px]'>
                 <span className='text-muted'>
                   {formatMessage(t.dashboard.assetTypes.assetsCount, {
-                    count: item.assetCount,
+                    count: item.assetCount ?? 0,
                   })}
                 </span>
                 <span className='text-primary font-medium opacity-85 transition-opacity group-hover:opacity-100'>

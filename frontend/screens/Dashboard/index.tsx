@@ -1,23 +1,24 @@
 'use client'
 
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useMemo, useState } from 'react'
 import { AppShell } from '@/components/AppShell'
 import { useLanguageContext } from '@/contexts/LanguageContext'
 import { formatMessage } from '@/i18n'
+import { DEFAULT_UNAPPLIED_CASH, getUnappliedCash } from '@/storage/demoCash'
 import { getHideValues, saveHideValues } from '@/storage/privacy'
 import { AssetTypeCards } from './components/AssetTypeCards'
 import { MarketAssetsTable } from './components/MarketAssetsTable'
 import type { CategoryFilter } from './components/MarketAssetsTable/types'
 import { TotalEquityCard } from './components/TotalEquityCard'
 import {
+  BASE_INVESTED_EQUITY,
   EQUITY_BY_TYPE,
   EQUITY_TIMEFRAMES,
   MARKET_ASSETS,
-  TOTAL_EQUITY_AMOUNT,
   TOTAL_INVESTED_AMOUNT,
   TOTAL_PROFIT_AMOUNT,
 } from './consts'
-import type { TimeframeKey } from './types'
+import type { EquityByTypeItem, TimeframeKey } from './types'
 
 const INITIAL_FAVORITE_IDS = new Set(
   MARKET_ASSETS.filter((asset) => asset.defaultFavorite).map(
@@ -29,6 +30,7 @@ export const Dashboard = () => {
   const { t } = useLanguageContext()
   const breakdownPanelId = useId()
   const [hideValues, setHideValues] = useState(false)
+  const [unappliedCash, setUnappliedCash] = useState(DEFAULT_UNAPPLIED_CASH)
   const [isBreakdownOpen, setIsBreakdownOpen] = useState(false)
   const [activeTimeframe, setActiveTimeframe] = useState<TimeframeKey>('1M')
   const [selectedCategory, setSelectedCategory] =
@@ -38,15 +40,38 @@ export const Dashboard = () => {
     useState<Set<string>>(INITIAL_FAVORITE_IDS)
 
   useEffect(() => {
-    const stored = getHideValues()
-    if (!stored) return
+    const storedHide = getHideValues()
+    const storedCash = getUnappliedCash()
 
     const frame = window.requestAnimationFrame(() => {
-      setHideValues(stored)
+      if (storedHide) setHideValues(storedHide)
+      if (storedCash !== DEFAULT_UNAPPLIED_CASH) setUnappliedCash(storedCash)
     })
 
     return () => window.cancelAnimationFrame(frame)
   }, [])
+
+  const totalEquity = BASE_INVESTED_EQUITY + unappliedCash
+
+  const equityBreakdown = useMemo<EquityByTypeItem[]>(() => {
+    const investedItems = EQUITY_BY_TYPE.map((item) => ({
+      ...item,
+      allocationPercent:
+        totalEquity > 0 ? (item.amount / totalEquity) * 100 : 0,
+    }))
+
+    return [
+      ...investedItems,
+      {
+        category: 'unapplied',
+        amount: unappliedCash,
+        allocationPercent:
+          totalEquity > 0 ? (unappliedCash / totalEquity) * 100 : 0,
+        monthlyChangePercent: null,
+        assetCount: null,
+      },
+    ]
+  }, [totalEquity, unappliedCash])
 
   const handleToggleHideValues = () => {
     setHideValues((prev) => {
@@ -83,11 +108,11 @@ export const Dashboard = () => {
         </span>
       }
     >
-      {/* Top Heritage Overview: Total (accordion on mobile) + Separated by Asset Type */}
+      {/* Top Heritage Overview: Total (accordion on mobile) + Separated by Asset Type + Unapplied Cash */}
       <div className='grid grid-cols-1 gap-0 xl:grid-cols-12 xl:gap-5'>
         <div className='xl:col-span-5'>
           <TotalEquityCard
-            totalAmount={TOTAL_EQUITY_AMOUNT}
+            totalAmount={totalEquity}
             investedAmount={TOTAL_INVESTED_AMOUNT}
             profitAmount={TOTAL_PROFIT_AMOUNT}
             timeframes={EQUITY_TIMEFRAMES}
@@ -112,7 +137,7 @@ export const Dashboard = () => {
         >
           <div className='overflow-hidden xl:overflow-visible'>
             <AssetTypeCards
-              items={EQUITY_BY_TYPE}
+              items={equityBreakdown}
               selectedCategory={selectedCategory}
               hideValues={hideValues}
               onSelectCategory={setSelectedCategory}

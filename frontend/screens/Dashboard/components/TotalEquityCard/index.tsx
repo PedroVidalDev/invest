@@ -235,6 +235,7 @@ export const TotalEquityCard = ({
               <span className='bg-accent-emerald h-2 w-2 rounded-full' />
               <span className='bg-warning-highlight h-2 w-2 rounded-full' />
               <span className='bg-accent-violet h-2 w-2 rounded-full' />
+              <span className='bg-accent-cyan h-2 w-2 rounded-full' />
             </span>
             <span className='text-foreground text-xs font-semibold'>
               {isBreakdownOpen

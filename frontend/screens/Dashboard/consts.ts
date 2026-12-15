@@ -5,7 +5,7 @@ import type {
   TimeframeSeries,
 } from './types'
 
-export const TOTAL_EQUITY_AMOUNT = 125847.32
+export const BASE_INVESTED_EQUITY = 118847.32
 export const TOTAL_INVESTED_AMOUNT = 110420.0
 export const TOTAL_PROFIT_AMOUNT = 15427.32
 
@@ -45,6 +45,12 @@ export const CATEGORY_STYLE_MAP: Record<
       'bg-accent-violet/15 text-accent-violet border-accent-violet/25',
     barClass: 'bg-accent-violet',
     dotClass: 'bg-accent-violet',
+  },
+  unapplied: {
+    badgeClass: 'bg-accent-cyan/15 text-accent-cyan border-accent-cyan/30',
+    iconBgClass: 'bg-accent-cyan/15 text-accent-cyan border-accent-cyan/25',
+    barClass: 'bg-accent-cyan',
+    dotClass: 'bg-accent-cyan',
   },
 }
 

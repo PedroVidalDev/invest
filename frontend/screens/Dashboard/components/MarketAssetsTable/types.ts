@@ -1,6 +1,6 @@
-import type { AssetCategory, MarketAssetItem } from '../../types'
+import type { MarketAssetCategory, MarketAssetItem } from '../../types'
 
-export type CategoryFilter = AssetCategory | 'all'
+export type CategoryFilter = MarketAssetCategory | 'all'
 
 export interface MarketAssetsTableProps {
   assets: MarketAssetItem[]
