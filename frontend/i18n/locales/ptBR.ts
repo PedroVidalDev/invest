@@ -35,9 +35,8 @@ export const ptBR = {
     items: {
       dashboard: 'Início',
       investments: 'Investimentos',
-      portfolio: 'Carteira',
-      operations: 'Operações',
       alerts: 'Alertas',
+      operations: 'Operações',
       profile: 'Perfil',
     },
   },
@@ -311,5 +310,180 @@ export const ptBR = {
       treasurySelicName: 'Tesouro Selic 2029',
       treasuryIpcaName: 'Tesouro IPCA+ 2035',
     },
+  },
+  investmentsModal: {
+    title: 'Investimentos',
+    subtitle: 'Escolha a classe de ativos que deseja acompanhar ou gerenciar.',
+    closeAria: 'Fechar modal de investimentos',
+    options: {
+      fixedIncome: {
+        title: 'Renda Fixa',
+        description:
+          'Acompanhe seus títulos IPCA, SELIC, CDI e prefixados com lucro acumulado.',
+        tag: 'Segurança e previsibilidade',
+      },
+      stocks: {
+        title: 'Ações',
+        description:
+          'Veja preço médio, cotação atual e lotes de compra segmentados da B3.',
+        tag: 'Renda variável',
+      },
+      crypto: {
+        title: 'Criptomoedas',
+        description:
+          'Controle preço médio, cotação atual e cada compra segmentada em cripto.',
+        tag: 'Ativos digitais',
+      },
+    },
+  },
+  fixedIncome: {
+    title: 'Renda Fixa',
+    subtitle:
+      'Visualize seus títulos e fundos separados por indexador e acompanhe quanto já lucrou.',
+    addButton: 'Adicionar fundo',
+    editButton: 'Editar',
+    totalApplied: 'Total aplicado',
+    currentTotal: 'Saldo atual',
+    totalProfit: 'Lucro acumulado',
+    appliedLabel: 'Aplicado',
+    currentLabel: 'Atual',
+    profitLabel: 'Já lucrou',
+    rateLabel: 'Taxa / Indexador',
+    liquidityLabel: 'Liquidez',
+    maturityLabel: 'Vencimento',
+    indexers: {
+      IPCA: 'IPCA+',
+      SELIC: 'SELIC',
+      CDI: 'CDI',
+      PREFIXED: 'Prefixado',
+    },
+    modal: {
+      addTitle: 'Novo fundo ou título',
+      addSubtitle:
+        'Cadastre um novo tipo de renda fixa para acompanhar sua rentabilidade.',
+      editTitle: 'Editar título / fundo',
+      editSubtitle:
+        'Atualize os valores e a rentabilidade deste ativo de renda fixa.',
+      closeAria: 'Fechar formulário de renda fixa',
+      nameLabel: 'Nome do título ou fundo',
+      namePlaceholder: 'Ex.: Tesouro IPCA+ 2040',
+      indexerLabel: 'Indexador',
+      rateLabel: 'Taxa contratada',
+      ratePlaceholder: 'Ex.: IPCA + 6,50% a.a.',
+      appliedLabel: 'Valor aplicado (R$)',
+      currentLabel: 'Valor atual (R$)',
+      liquidityLabel: 'Liquidez',
+      liquidityPlaceholder: 'Ex.: D+0 ou no vencimento',
+      maturityLabel: 'Vencimento',
+      maturityPlaceholder: 'Ex.: Ago/2035',
+      cancelButton: 'Cancelar',
+      saveNewButton: 'Adicionar fundo',
+      saveEditButton: 'Salvar alterações',
+      validationRequired: 'Preencha o nome e valores numéricos válidos.',
+    },
+  },
+  positions: {
+    totalPosition: 'Posição atual',
+    totalInvested: 'Total investido',
+    totalResult: 'Resultado total',
+    averagePrice: 'Preço médio',
+    currentPrice: 'Cotação atual',
+    quantity: 'Quantidade',
+    result: 'Resultado',
+    viewDetailsHint: 'Ver compras',
+    registerAlertButton: 'Cadastrar alerta',
+    lotsSectionTitle: 'Compras segmentadas',
+    lotsSectionSubtitle:
+      'Compare o preço de cada compra com a cotação atual para saber exatamente quais lotes vender.',
+    lotsCount: '{count} compras',
+    buyDate: 'Data da compra',
+    buyPrice: 'Preço de compra',
+    currentLotValue: 'Valor atual',
+    lotResult: 'Resultado do lote',
+    sellOpportunity: 'No lucro',
+    belowCost: 'Abaixo do custo',
+    notFoundTitle: 'Ativo não encontrado',
+    notFoundDescription:
+      'Não encontramos posições cadastradas para este ativo.',
+  },
+  stocks: {
+    title: 'Ações',
+    subtitle:
+      'Acompanhe seu preço médio feito e a cotação atual. Clique em uma ação para ver suas compras segmentadas.',
+    backToList: 'Voltar para Ações',
+    assetColumn: 'Ação',
+    tableTitle: 'Minhas ações',
+  },
+  crypto: {
+    title: 'Criptomoedas',
+    subtitle:
+      'Acompanhe seu preço médio feito e a cotação atual. Clique em uma cripto para ver suas compras segmentadas.',
+    backToList: 'Voltar para Criptomoedas',
+    assetColumn: 'Criptomoeda',
+    tableTitle: 'Minhas criptomoedas',
+  },
+  profile: {
+    title: 'Perfil',
+    subtitle: 'Gerencie sua conta, preferências de exibição e segurança.',
+    memberRole: 'Investidor pessoal',
+    openAction: 'Abrir',
+    options: {
+      preferences: {
+        title: 'Preferências',
+        description:
+          'Configure o tema do aplicativo (escuro, claro ou dispositivo) e o idioma.',
+      },
+      personalData: {
+        title: 'Dados pessoais',
+        description: 'Atualize seu nome, e-mail de acesso e foto de perfil.',
+      },
+      security: {
+        title: 'Segurança e senha',
+        description:
+          'Altere sua senha e acompanhe o status de verificação da conta.',
+      },
+      integrations: {
+        title: 'Integrações',
+        description:
+          'Gerencie chaves de API da Binance e conexões com corretoras.',
+      },
+      notifications: {
+        title: 'Notificações e alertas',
+        description:
+          'Defina como deseja receber avisos de preço e movimentações.',
+      },
+      privacy: {
+        title: 'Privacidade',
+        description:
+          'Controle a exibição de valores sensíveis e preferências locais.',
+      },
+    },
+  },
+  preferences: {
+    title: 'Preferências',
+    subtitle: 'Personalize o tema visual e o idioma do Invest.',
+    backToProfile: 'Voltar para Perfil',
+    themeSectionTitle: 'Tema do aplicativo',
+    themeSectionSubtitle:
+      'Escolha entre escuro, claro ou acompanhe automaticamente o tema do seu dispositivo.',
+    themeOptions: {
+      dark: {
+        title: 'Escuro',
+        description: 'Visual noturno profundo com alto contraste financeiro.',
+      },
+      light: {
+        title: 'Claro',
+        description: 'Superfícies claras e nítidas para ambientes iluminados.',
+      },
+      system: {
+        title: 'Dispositivo',
+        description: 'Sincroniza automaticamente com o tema do sistema.',
+      },
+    },
+    languageSectionTitle: 'Idioma',
+    languageSectionSubtitle:
+      'Selecione o idioma de exibição de menus, rótulos e formatação numérica.',
+    savedLocallyHint:
+      'Suas preferências são aplicadas imediatamente e salvas no navegador.',
   },
 } as const

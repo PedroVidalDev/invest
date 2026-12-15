@@ -36,24 +36,6 @@ export const NavIcon = ({ id, className = 'h-4 w-4' }: NavIconProps) => {
           />
         </svg>
       )
-    case 'portfolio':
-      return (
-        <svg
-          viewBox='0 0 24 24'
-          fill='none'
-          className={className}
-          stroke='currentColor'
-          strokeWidth='1.9'
-          aria-hidden='true'
-        >
-          <rect x='3' y='6' width='18' height='14' rx='2.5' />
-          <path
-            strokeLinecap='round'
-            strokeLinejoin='round'
-            d='M3 10.5h18M15.5 14.5h2'
-          />
-        </svg>
-      )
     case 'operations':
       return (
         <svg

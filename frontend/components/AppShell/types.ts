@@ -1,16 +1,12 @@
 import type { ReactNode } from 'react'
 
 export type AppNavId =
-  | 'dashboard'
-  | 'investments'
-  | 'portfolio'
-  | 'operations'
-  | 'alerts'
-  | 'profile'
+  'dashboard' | 'investments' | 'alerts' | 'operations' | 'profile'
 
 export interface AppNavItem {
   id: AppNavId
   href?: string
+  opensModal?: 'investments'
   mobileVisible?: boolean
   comingSoon?: boolean
 }

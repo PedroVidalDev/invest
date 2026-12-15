@@ -8,11 +8,11 @@ export const APP_NAV_ITEMS: AppNavItem[] = [
   },
   {
     id: 'investments',
+    opensModal: 'investments',
     mobileVisible: true,
-    comingSoon: true,
   },
   {
-    id: 'portfolio',
+    id: 'alerts',
     mobileVisible: true,
     comingSoon: true,
   },
@@ -21,12 +21,8 @@ export const APP_NAV_ITEMS: AppNavItem[] = [
     comingSoon: true,
   },
   {
-    id: 'alerts',
-    comingSoon: true,
-  },
-  {
     id: 'profile',
+    href: '/profile',
     mobileVisible: true,
-    comingSoon: true,
   },
 ]

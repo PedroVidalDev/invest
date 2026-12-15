@@ -37,9 +37,8 @@ export const enUS: TranslationDictionary = {
     items: {
       dashboard: 'Home',
       investments: 'Investments',
-      portfolio: 'Portfolio',
-      operations: 'Operations',
       alerts: 'Alerts',
+      operations: 'Operations',
       profile: 'Profile',
     },
   },
@@ -311,5 +310,174 @@ export const enUS: TranslationDictionary = {
       treasurySelicName: 'Treasury Selic 2029',
       treasuryIpcaName: 'Treasury IPCA+ 2035',
     },
+  },
+  investmentsModal: {
+    title: 'Investments',
+    subtitle: 'Choose the asset class you want to explore or manage.',
+    closeAria: 'Close investments modal',
+    options: {
+      fixedIncome: {
+        title: 'Fixed Income',
+        description:
+          'Track IPCA, SELIC, CDI, and fixed-rate securities with accumulated profit.',
+        tag: 'Safety & predictability',
+      },
+      stocks: {
+        title: 'Stocks',
+        description:
+          'View average buy price, current quote, and segmented B3 purchase lots.',
+        tag: 'Equities',
+      },
+      crypto: {
+        title: 'Cryptocurrencies',
+        description:
+          'Track average buy price, live quote, and each segmented crypto purchase.',
+        tag: 'Digital assets',
+      },
+    },
+  },
+  fixedIncome: {
+    title: 'Fixed Income',
+    subtitle:
+      'View your bonds and funds separated by indexer and track how much you have earned.',
+    addButton: 'Add fund',
+    editButton: 'Edit',
+    totalApplied: 'Total invested',
+    currentTotal: 'Current balance',
+    totalProfit: 'Accumulated profit',
+    appliedLabel: 'Invested',
+    currentLabel: 'Current',
+    profitLabel: 'Profit so far',
+    rateLabel: 'Rate / Indexer',
+    liquidityLabel: 'Liquidity',
+    maturityLabel: 'Maturity',
+    indexers: {
+      IPCA: 'IPCA+',
+      SELIC: 'SELIC',
+      CDI: 'CDI',
+      PREFIXED: 'Fixed rate',
+    },
+    modal: {
+      addTitle: 'New fund or bond',
+      addSubtitle: 'Add a new fixed-income instrument to track its returns.',
+      editTitle: 'Edit bond / fund',
+      editSubtitle:
+        'Update the amounts and yield details for this fixed-income holding.',
+      closeAria: 'Close fixed-income form',
+      nameLabel: 'Fund or bond name',
+      namePlaceholder: 'e.g. Treasury IPCA+ 2040',
+      indexerLabel: 'Indexer',
+      rateLabel: 'Contracted rate',
+      ratePlaceholder: 'e.g. IPCA + 6.50% p.a.',
+      appliedLabel: 'Invested amount (R$)',
+      currentLabel: 'Current value (R$)',
+      liquidityLabel: 'Liquidity',
+      liquidityPlaceholder: 'e.g. T+0 or at maturity',
+      maturityLabel: 'Maturity',
+      maturityPlaceholder: 'e.g. Aug/2035',
+      cancelButton: 'Cancel',
+      saveNewButton: 'Add fund',
+      saveEditButton: 'Save changes',
+      validationRequired: 'Enter a name and valid numeric amounts.',
+    },
+  },
+  positions: {
+    totalPosition: 'Current position',
+    totalInvested: 'Total invested',
+    totalResult: 'Total P/L',
+    averagePrice: 'Average price',
+    currentPrice: 'Current quote',
+    quantity: 'Quantity',
+    result: 'P/L',
+    viewDetailsHint: 'View lots',
+    registerAlertButton: 'Create alert',
+    lotsSectionTitle: 'Segmented purchases',
+    lotsSectionSubtitle:
+      'Compare each purchase price against the current quote to decide exactly which lots to sell.',
+    lotsCount: '{count} purchases',
+    buyDate: 'Purchase date',
+    buyPrice: 'Buy price',
+    currentLotValue: 'Current value',
+    lotResult: 'Lot P/L',
+    sellOpportunity: 'In profit',
+    belowCost: 'Below cost',
+    notFoundTitle: 'Asset not found',
+    notFoundDescription: 'We could not find holdings for this asset.',
+  },
+  stocks: {
+    title: 'Stocks',
+    subtitle:
+      'Track your average buy price and current quote. Click any row to inspect segmented purchases.',
+    backToList: 'Back to Stocks',
+    assetColumn: 'Stock',
+    tableTitle: 'My stocks',
+  },
+  crypto: {
+    title: 'Cryptocurrencies',
+    subtitle:
+      'Track your average buy price and current quote. Click any row to inspect segmented purchases.',
+    backToList: 'Back to Cryptocurrencies',
+    assetColumn: 'Cryptocurrency',
+    tableTitle: 'My cryptocurrencies',
+  },
+  profile: {
+    title: 'Profile',
+    subtitle: 'Manage your account, display preferences, and security.',
+    memberRole: 'Personal investor',
+    openAction: 'Open',
+    options: {
+      preferences: {
+        title: 'Preferences',
+        description:
+          'Configure app theme (dark, light, or device) and display language.',
+      },
+      personalData: {
+        title: 'Personal info',
+        description: 'Update your name, sign-in email, and profile photo.',
+      },
+      security: {
+        title: 'Security & password',
+        description: 'Change your password and manage account verification.',
+      },
+      integrations: {
+        title: 'Integrations',
+        description: 'Manage Binance API keys and brokerage connections.',
+      },
+      notifications: {
+        title: 'Notifications & alerts',
+        description: 'Choose how to receive price alerts and activity updates.',
+      },
+      privacy: {
+        title: 'Privacy',
+        description: 'Control sensitive balance masking and local settings.',
+      },
+    },
+  },
+  preferences: {
+    title: 'Preferences',
+    subtitle: 'Customize the visual theme and language for Invest.',
+    backToProfile: 'Back to Profile',
+    themeSectionTitle: 'App theme',
+    themeSectionSubtitle:
+      'Choose dark, light, or follow your device color scheme automatically.',
+    themeOptions: {
+      dark: {
+        title: 'Dark',
+        description: 'Deep navy aesthetic with crisp financial contrast.',
+      },
+      light: {
+        title: 'Light',
+        description: 'Bright, clean surfaces for well-lit environments.',
+      },
+      system: {
+        title: 'Device',
+        description: 'Syncs automatically with your operating system theme.',
+      },
+    },
+    languageSectionTitle: 'Language',
+    languageSectionSubtitle:
+      'Select the display language for menus, labels, and number formatting.',
+    savedLocallyHint:
+      'Your preferences take effect immediately and are saved in your browser.',
   },
 }

@@ -2,13 +2,15 @@
 
 import Link from 'next/link'
 import { BrandLogo } from '@/components/BrandLogo'
-import { LanguageToggle } from '@/components/LanguageToggle'
-import { ThemeToggle } from '@/components/ThemeToggle'
 import { useLanguageContext } from '@/contexts/LanguageContext'
 import { NavIcon } from '../NavIcon'
 import type { VerticalNavProps } from './types'
 
-export const VerticalNav = ({ items, activeNav }: VerticalNavProps) => {
+export const VerticalNav = ({
+  items,
+  activeNav,
+  onOpenInvestmentsModal,
+}: VerticalNavProps) => {
   const { t } = useLanguageContext()
 
   return (
@@ -29,12 +31,13 @@ export const VerticalNav = ({ items, activeNav }: VerticalNavProps) => {
           {items.map((item) => {
             const isActive = item.id === activeNav
             const label = t.nav.items[item.id]
+            const isInteractive = Boolean(item.href || item.opensModal)
             const sharedClasses = [
-              'group relative flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-150',
+              'group relative flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-all duration-150',
               isActive
                 ? 'bg-primary text-white shadow-md shadow-primary/25'
-                : item.href
-                  ? 'text-muted hover:bg-surface-elevated hover:text-foreground'
+                : isInteractive
+                  ? 'text-muted hover:bg-surface-elevated hover:text-foreground cursor-pointer'
                   : 'text-muted/75 hover:bg-surface-elevated/60 hover:text-foreground cursor-default',
             ].join(' ')
 
@@ -61,6 +64,20 @@ export const VerticalNav = ({ items, activeNav }: VerticalNavProps) => {
               </>
             )
 
+            if (item.opensModal === 'investments') {
+              return (
+                <button
+                  key={item.id}
+                  type='button'
+                  onClick={onOpenInvestmentsModal}
+                  aria-haspopup='dialog'
+                  className={sharedClasses}
+                >
+                  {content}
+                </button>
+              )
+            }
+
             if (item.href) {
               return (
                 <Link
@@ -83,55 +100,44 @@ export const VerticalNav = ({ items, activeNav }: VerticalNavProps) => {
         </nav>
       </div>
 
-      <div className='flex flex-col gap-3'>
-        <div className='bg-surface-elevated/80 border-border-subtle flex items-center justify-between gap-2 rounded-2xl border p-3'>
-          <div className='flex min-w-0 items-center gap-2.5'>
-            <span className='bg-primary/20 text-primary border-primary/30 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border text-xs font-bold'>
-              NT
-            </span>
-            <div className='min-w-0'>
-              <p className='text-foreground truncate text-xs font-semibold'>
-                Natan
-              </p>
-              <p className='text-muted truncate text-[11px]'>
-                {t.nav.personalPortfolio}
-              </p>
-            </div>
-          </div>
-          <Link
-            href='/login'
-            className='text-muted hover:text-foreground hover:bg-surface rounded-lg p-1.5 transition-colors'
-            aria-label={t.nav.goToLogin}
-            title={t.nav.loginTitle}
-          >
-            <svg
-              viewBox='0 0 24 24'
-              fill='none'
-              className='h-4 w-4'
-              stroke='currentColor'
-              strokeWidth='1.8'
-              aria-hidden='true'
-            >
-              <path
-                strokeLinecap='round'
-                strokeLinejoin='round'
-                d='M15 12H3m0 0l4-4m-4 4l4 4m4-11h6a2 2 0 012 2v10a2 2 0 01-2 2h-6'
-              />
-            </svg>
-          </Link>
-        </div>
-
-        <div className='flex items-center justify-between px-1'>
-          <span className='text-subtle text-[11px]'>{t.language.label}</span>
-          <LanguageToggle />
-        </div>
-
-        <div className='flex items-center justify-between px-1'>
-          <span className='text-subtle text-[11px]'>
-            {t.theme.appearanceLabel}
+      <div className='bg-surface-elevated/80 border-border-subtle flex items-center justify-between gap-2 rounded-2xl border p-3'>
+        <Link
+          href='/profile'
+          className='flex min-w-0 flex-1 items-center gap-2.5'
+        >
+          <span className='bg-primary/20 text-primary border-primary/30 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border text-xs font-bold'>
+            NT
           </span>
-          <ThemeToggle />
-        </div>
+          <div className='min-w-0'>
+            <p className='text-foreground truncate text-xs font-semibold'>
+              Natan
+            </p>
+            <p className='text-muted truncate text-[11px]'>
+              {t.nav.personalPortfolio}
+            </p>
+          </div>
+        </Link>
+        <Link
+          href='/login'
+          className='text-muted hover:text-foreground hover:bg-surface rounded-lg p-1.5 transition-colors'
+          aria-label={t.nav.goToLogin}
+          title={t.nav.loginTitle}
+        >
+          <svg
+            viewBox='0 0 24 24'
+            fill='none'
+            className='h-4 w-4'
+            stroke='currentColor'
+            strokeWidth='1.8'
+            aria-hidden='true'
+          >
+            <path
+              strokeLinecap='round'
+              strokeLinejoin='round'
+              d='M15 12H3m0 0l4-4m-4 4l4 4m4-11h6a2 2 0 012 2v10a2 2 0 01-2 2h-6'
+            />
+          </svg>
+        </Link>
       </div>
     </aside>
   )

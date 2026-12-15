@@ -5,7 +5,11 @@ import { useLanguageContext } from '@/contexts/LanguageContext'
 import { NavIcon } from '../NavIcon'
 import type { MobileBottomNavProps } from './types'
 
-export const MobileBottomNav = ({ items, activeNav }: MobileBottomNavProps) => {
+export const MobileBottomNav = ({
+  items,
+  activeNav,
+  onOpenInvestmentsModal,
+}: MobileBottomNavProps) => {
   const { t } = useLanguageContext()
   const visibleItems = items.filter((item) => item.mobileVisible)
 
@@ -19,7 +23,7 @@ export const MobileBottomNav = ({ items, activeNav }: MobileBottomNavProps) => {
           const isActive = item.id === activeNav
           const label = t.nav.items[item.id]
           const classes = [
-            'flex flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-[11px] font-medium transition-colors',
+            'flex cursor-pointer flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-[11px] font-medium transition-colors',
             isActive ? 'text-primary' : 'text-muted',
           ].join(' ')
 
@@ -29,6 +33,20 @@ export const MobileBottomNav = ({ items, activeNav }: MobileBottomNavProps) => {
               <span>{label}</span>
             </>
           )
+
+          if (item.opensModal === 'investments') {
+            return (
+              <button
+                key={item.id}
+                type='button'
+                onClick={onOpenInvestmentsModal}
+                aria-haspopup='dialog'
+                className={classes}
+              >
+                {inner}
+              </button>
+            )
+          }
 
           if (item.href) {
             return (
@@ -44,7 +62,11 @@ export const MobileBottomNav = ({ items, activeNav }: MobileBottomNavProps) => {
           }
 
           return (
-            <span key={item.id} aria-disabled='true' className={classes}>
+            <span
+              key={item.id}
+              aria-disabled='true'
+              className={`${classes} cursor-default`}
+            >
               {inner}
             </span>
           )
