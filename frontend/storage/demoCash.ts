@@ -1,5 +1,5 @@
 const UNAPPLIED_CASH_STORAGE_KEY = 'invest@demo-unapplied-cash'
-const UNAPPLIED_HISTORY_STORAGE_KEY = 'invest@demo-unapplied-history'
+const UNAPPLIED_HISTORY_STORAGE_KEY = 'invest@demo-unapplied-history-v2'
 
 export const DEFAULT_UNAPPLIED_CASH = 7000.0
 
@@ -7,10 +7,7 @@ export type CashHistoryKind =
   'deposit' | 'withdraw' | 'stock_sale' | 'asset_purchase'
 
 export type DefaultCashNoteKey =
-  | 'monthlyContribution'
-  | 'dividendsReceived'
-  | 'stockSaleSample'
-  | 'assetPurchaseSample'
+  'monthlyContribution' | 'stockSaleSample' | 'assetPurchaseSample'
 
 export interface UnappliedCashHistoryItem {
   id: string
@@ -53,15 +50,6 @@ export const INITIAL_CASH_HISTORY: UnappliedCashHistoryItem[] = [
     createdAt: '2026-12-06T11:15:00',
     noteKey: 'stockSaleSample',
     ticker: 'VALE3',
-  },
-  {
-    id: 'hist-4',
-    kind: 'deposit',
-    direction: 'in',
-    amount: 930.0,
-    balanceAfter: 2930.0,
-    createdAt: '2026-12-01T09:05:00',
-    noteKey: 'dividendsReceived',
   },
 ]
 

@@ -560,7 +560,6 @@ export const ptBR = {
     },
     defaultNotes: {
       monthlyContribution: 'Aporte mensal na conta',
-      dividendsReceived: 'Dividendos e proventos recebidos',
       stockSaleSample: 'Crédito de venda de {ticker}',
       assetPurchaseSample: 'Uso de saldo na compra de {ticker}',
       manualDeposit: 'Adição manual de saldo',
@@ -583,7 +582,7 @@ export const ptBR = {
       availableHint: 'Disponível para retirada: {amount}',
       maxButton: 'Máx',
       noteLabel: 'Descrição (opcional)',
-      noteAddPlaceholder: 'Ex.: Aporte mensal, dividendos...',
+      noteAddPlaceholder: 'Ex.: Aporte mensal, reserva...',
       noteRemovePlaceholder: 'Ex.: Transferência para conta corrente...',
       cancelButton: 'Cancelar',
       confirmAddButton: 'Adicionar saldo',

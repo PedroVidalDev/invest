@@ -554,7 +554,6 @@ export const enUS: TranslationDictionary = {
     },
     defaultNotes: {
       monthlyContribution: 'Monthly cash deposit',
-      dividendsReceived: 'Dividends and distributions received',
       stockSaleSample: 'Proceeds from selling {ticker}',
       assetPurchaseSample: 'Used balance to buy {ticker}',
       manualDeposit: 'Manual balance deposit',
@@ -577,7 +576,7 @@ export const enUS: TranslationDictionary = {
       availableHint: 'Available to withdraw: {amount}',
       maxButton: 'Max',
       noteLabel: 'Description (optional)',
-      noteAddPlaceholder: 'e.g. Monthly deposit, dividends...',
+      noteAddPlaceholder: 'e.g. Monthly deposit, reserve...',
       noteRemovePlaceholder: 'e.g. Transfer to checking account...',
       cancelButton: 'Cancel',
       confirmAddButton: 'Add funds',
