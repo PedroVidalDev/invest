@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useLanguageContext } from '@/contexts/LanguageContext'
 import { formatMessage } from '@/i18n'
 import { CATEGORY_STYLE_MAP } from '../../consts'
@@ -124,9 +125,10 @@ export const AssetTypeCards = ({
 
         if (item.category === 'unapplied') {
           return (
-            <div
+            <Link
               key={item.category}
-              className='bg-surface/95 border-border-subtle shadow-invest-card flex flex-col justify-between gap-4 rounded-3xl border p-5 backdrop-blur-xl sm:col-span-2 sm:flex-row sm:items-center'
+              href='/investments/unapplied'
+              className='bg-surface/95 border-border-subtle hover:border-accent-cyan/60 shadow-invest-card flex flex-col justify-between gap-4 rounded-3xl border p-5 backdrop-blur-xl transition-all duration-150 sm:col-span-2 sm:flex-row sm:items-center'
             >
               <div className='flex items-center gap-3.5'>
                 <span
@@ -157,7 +159,7 @@ export const AssetTypeCards = ({
                   {formatAllocationPercent(item.allocationPercent, language)}
                 </span>
               </div>
-            </div>
+            </Link>
           )
         }
 

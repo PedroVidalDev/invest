@@ -52,7 +52,10 @@ export const CryptoDetail = () => {
     idleCashUsed?: number
   }) => {
     if (lot.idleCashUsed && lot.idleCashUsed > 0) {
-      subtractUnappliedCash(lot.idleCashUsed)
+      subtractUnappliedCash(lot.idleCashUsed, {
+        kind: 'asset_purchase',
+        ticker,
+      })
     }
 
     updateCurrentPosition((pos) => ({

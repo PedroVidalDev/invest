@@ -52,7 +52,10 @@ export const StockDetail = () => {
     idleCashUsed?: number
   }) => {
     if (lot.idleCashUsed && lot.idleCashUsed > 0) {
-      subtractUnappliedCash(lot.idleCashUsed)
+      subtractUnappliedCash(lot.idleCashUsed, {
+        kind: 'asset_purchase',
+        ticker,
+      })
     }
 
     updateCurrentPosition((pos) => ({
@@ -83,7 +86,10 @@ export const StockDetail = () => {
   }
 
   const handleSellLot = (lotId: string, payload: SellPositionPayload) => {
-    addUnappliedCash(payload.proceedsBrl)
+    addUnappliedCash(payload.proceedsBrl, {
+      kind: 'stock_sale',
+      ticker,
+    })
     updateCurrentPosition((pos) => ({
       ...pos,
       lots: applyLotSale(pos.lots, lotId, payload.quantity),

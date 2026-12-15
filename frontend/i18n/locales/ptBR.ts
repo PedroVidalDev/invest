@@ -340,6 +340,12 @@ export const ptBR = {
           'Controle preço médio, cotação atual e cada compra segmentada em cripto.',
         tag: 'Ativos digitais',
       },
+      unapplied: {
+        title: 'Não aplicado',
+        description:
+          'Gerencie seu dinheiro parado, adicione ou remova saldo e veja o histórico.',
+        tag: 'Saldo disponível',
+      },
     },
   },
   fixedIncome: {
@@ -526,6 +532,66 @@ export const ptBR = {
     assetColumn: 'Criptomoeda',
     tableTitle: 'Minhas criptomoedas',
     addButton: 'Adicionar cripto',
+  },
+  unappliedCash: {
+    title: 'Não aplicado',
+    subtitle:
+      'Controle o dinheiro parado disponível para aportes em renda fixa, ações ou criptomoedas.',
+    balanceLabel: 'Saldo disponível',
+    readyBadge: 'Pronto para investir',
+    addBalanceButton: 'Adicionar saldo',
+    removeBalanceButton: 'Remover saldo',
+    totalInflows: 'Total de entradas',
+    totalOutflows: 'Total de saídas',
+    historyTitle: 'Histórico de ações',
+    historySubtitle:
+      'Acompanhe aportes, retiradas, créditos de vendas de ações e usos em compras.',
+    entriesCount: '{count} movimentações',
+    filters: {
+      all: 'Todos',
+      in: 'Entradas',
+      out: 'Saídas',
+    },
+    kinds: {
+      deposit: 'Entrada',
+      withdraw: 'Retirada',
+      stock_sale: 'Venda de ação',
+      asset_purchase: 'Compra de ativo',
+    },
+    defaultNotes: {
+      monthlyContribution: 'Aporte mensal na conta',
+      dividendsReceived: 'Dividendos e proventos recebidos',
+      stockSaleSample: 'Crédito de venda de {ticker}',
+      assetPurchaseSample: 'Uso de saldo na compra de {ticker}',
+      manualDeposit: 'Adição manual de saldo',
+      manualWithdraw: 'Remoção manual de saldo',
+    },
+    balanceAfterLabel: 'Saldo: {balance}',
+    emptyHistoryTitle: 'Nenhuma movimentação encontrada',
+    emptyHistoryDescription:
+      'Adicione ou remova saldo acima, ou limpe o filtro selecionado.',
+    modal: {
+      addTitle: 'Adicionar saldo',
+      addSubtitle:
+        'Informe o valor que deseja adicionar ao saldo de Não aplicado.',
+      removeTitle: 'Remover saldo',
+      removeSubtitle:
+        'Informe o valor que deseja retirar do saldo de Não aplicado.',
+      closeAria: 'Fechar modal de movimentação',
+      amountLabel: 'Valor (R$)',
+      amountPlaceholder: 'Ex.: 1500.00',
+      availableHint: 'Disponível para retirada: {amount}',
+      maxButton: 'Máx',
+      noteLabel: 'Descrição (opcional)',
+      noteAddPlaceholder: 'Ex.: Aporte mensal, dividendos...',
+      noteRemovePlaceholder: 'Ex.: Transferência para conta corrente...',
+      cancelButton: 'Cancelar',
+      confirmAddButton: 'Adicionar saldo',
+      confirmRemoveButton: 'Remover saldo',
+      validationRequired: 'Informe um valor maior que zero.',
+      validationExceedsBalance:
+        'O valor não pode ultrapassar o saldo disponível ({amount}).',
+    },
   },
   profile: {
     title: 'Perfil',

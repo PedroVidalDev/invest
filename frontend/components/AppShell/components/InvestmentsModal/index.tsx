@@ -60,6 +60,24 @@ const renderOptionIcon = (key: InvestmentOptionKey) => {
           />
         </svg>
       )
+    case 'unapplied':
+      return (
+        <svg
+          viewBox='0 0 24 24'
+          fill='none'
+          className='h-5 w-5'
+          stroke='currentColor'
+          strokeWidth='1.9'
+          aria-hidden='true'
+        >
+          <rect x='3' y='6' width='18' height='13' rx='2.5' />
+          <path
+            strokeLinecap='round'
+            strokeLinejoin='round'
+            d='M3 10.5h18M15 14.5h2.5'
+          />
+        </svg>
+      )
   }
 }
 

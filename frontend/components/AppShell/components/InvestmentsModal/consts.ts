@@ -24,4 +24,11 @@ export const INVESTMENT_MODAL_OPTIONS: InvestmentModalOption[] = [
     borderHoverClass: 'hover:border-accent-violet/60',
     tagClass: 'bg-accent-violet/15 text-accent-violet',
   },
+  {
+    key: 'unapplied',
+    href: '/investments/unapplied',
+    iconBgClass: 'bg-accent-cyan/15 text-accent-cyan border-accent-cyan/30',
+    borderHoverClass: 'hover:border-accent-cyan/60',
+    tagClass: 'bg-accent-cyan/15 text-accent-cyan',
+  },
 ]

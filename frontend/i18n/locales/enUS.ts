@@ -340,6 +340,12 @@ export const enUS: TranslationDictionary = {
           'Track average buy price, live quote, and each segmented crypto purchase.',
         tag: 'Digital assets',
       },
+      unapplied: {
+        title: 'Unapplied Cash',
+        description:
+          'Manage idle cash, deposit or withdraw funds, and review your activity history.',
+        tag: 'Available balance',
+      },
     },
   },
   fixedIncome: {
@@ -520,6 +526,66 @@ export const enUS: TranslationDictionary = {
     assetColumn: 'Cryptocurrency',
     tableTitle: 'My cryptocurrencies',
     addButton: 'Add crypto',
+  },
+  unappliedCash: {
+    title: 'Unapplied Cash',
+    subtitle:
+      'Manage idle cash available to fund fixed income, stocks, or cryptocurrency purchases.',
+    balanceLabel: 'Available balance',
+    readyBadge: 'Ready to invest',
+    addBalanceButton: 'Add funds',
+    removeBalanceButton: 'Withdraw',
+    totalInflows: 'Total inflows',
+    totalOutflows: 'Total outflows',
+    historyTitle: 'Activity history',
+    historySubtitle:
+      'Track deposits, withdrawals, stock sale credits, and amounts used in purchases.',
+    entriesCount: '{count} entries',
+    filters: {
+      all: 'All',
+      in: 'Inflows',
+      out: 'Outflows',
+    },
+    kinds: {
+      deposit: 'Deposit',
+      withdraw: 'Withdrawal',
+      stock_sale: 'Stock sale',
+      asset_purchase: 'Asset purchase',
+    },
+    defaultNotes: {
+      monthlyContribution: 'Monthly cash deposit',
+      dividendsReceived: 'Dividends and distributions received',
+      stockSaleSample: 'Proceeds from selling {ticker}',
+      assetPurchaseSample: 'Used balance to buy {ticker}',
+      manualDeposit: 'Manual balance deposit',
+      manualWithdraw: 'Manual balance withdrawal',
+    },
+    balanceAfterLabel: 'Balance: {balance}',
+    emptyHistoryTitle: 'No activity found',
+    emptyHistoryDescription:
+      'Add or withdraw funds above, or clear the selected filter.',
+    modal: {
+      addTitle: 'Add funds',
+      addSubtitle:
+        'Enter the amount you want to add to your Unapplied Cash balance.',
+      removeTitle: 'Withdraw funds',
+      removeSubtitle:
+        'Enter the amount you want to remove from your Unapplied Cash balance.',
+      closeAria: 'Close cash movement modal',
+      amountLabel: 'Amount (R$)',
+      amountPlaceholder: 'e.g. 1500.00',
+      availableHint: 'Available to withdraw: {amount}',
+      maxButton: 'Max',
+      noteLabel: 'Description (optional)',
+      noteAddPlaceholder: 'e.g. Monthly deposit, dividends...',
+      noteRemovePlaceholder: 'e.g. Transfer to checking account...',
+      cancelButton: 'Cancel',
+      confirmAddButton: 'Add funds',
+      confirmRemoveButton: 'Withdraw funds',
+      validationRequired: 'Enter an amount greater than zero.',
+      validationExceedsBalance:
+        'Amount cannot exceed your available balance ({amount}).',
+    },
   },
   profile: {
     title: 'Profile',

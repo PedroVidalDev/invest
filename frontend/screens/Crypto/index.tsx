@@ -45,7 +45,10 @@ export const Crypto = () => {
   const handleAddAsset = (result: PositionFormResult) => {
     if (!result.ticker || !result.name || !result.currentPrice) return
     if (result.idleCashUsed && result.idleCashUsed > 0) {
-      subtractUnappliedCash(result.idleCashUsed)
+      subtractUnappliedCash(result.idleCashUsed, {
+        kind: 'asset_purchase',
+        ticker: result.ticker,
+      })
     }
 
     const newLot = {

@@ -53,7 +53,10 @@ export const FixedIncome = () => {
 
   const handleSaveFund = (savedFund: FixedIncomeFund, idleCashUsed = 0) => {
     if (idleCashUsed > 0) {
-      subtractUnappliedCash(idleCashUsed)
+      subtractUnappliedCash(idleCashUsed, {
+        kind: 'asset_purchase',
+        ticker: savedFund.name,
+      })
     }
 
     setFunds((prev) => {

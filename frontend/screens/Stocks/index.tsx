@@ -45,7 +45,10 @@ export const Stocks = () => {
   const handleAddAsset = (result: PositionFormResult) => {
     if (!result.ticker || !result.name || !result.currentPrice) return
     if (result.idleCashUsed && result.idleCashUsed > 0) {
-      subtractUnappliedCash(result.idleCashUsed)
+      subtractUnappliedCash(result.idleCashUsed, {
+        kind: 'asset_purchase',
+        ticker: result.ticker,
+      })
     }
 
     const newLot = {
@@ -83,7 +86,10 @@ export const Stocks = () => {
   }
 
   const handleSellPosition = (ticker: string, payload: SellPositionPayload) => {
-    addUnappliedCash(payload.proceedsBrl)
+    addUnappliedCash(payload.proceedsBrl, {
+      kind: 'stock_sale',
+      ticker,
+    })
     updatePositions((prev) =>
       prev.flatMap((item) => {
         if (item.ticker !== ticker) return [item]

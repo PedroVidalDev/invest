@@ -3,7 +3,8 @@ export interface InvestmentsModalProps {
   onClose: () => void
 }
 
-export type InvestmentOptionKey = 'fixedIncome' | 'stocks' | 'crypto'
+export type InvestmentOptionKey =
+  'fixedIncome' | 'stocks' | 'crypto' | 'unapplied'
 
 export interface InvestmentModalOption {
   key: InvestmentOptionKey
