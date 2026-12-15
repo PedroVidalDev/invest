@@ -1,0 +1,20 @@
+import type { PurchaseLot } from '@/components/PositionListTable/types'
+
+export type PositionFormMode = 'add-asset' | 'add-lot' | 'edit-lot'
+
+export interface PositionFormResult {
+  ticker?: string
+  name?: string
+  currentPrice?: number
+  quantity: number
+  buyPrice: number
+}
+
+export interface PositionLotModalProps {
+  isOpen: boolean
+  mode: PositionFormMode
+  assetTicker?: string
+  editingLot?: PurchaseLot | null
+  onClose: () => void
+  onSave: (result: PositionFormResult) => void
+}

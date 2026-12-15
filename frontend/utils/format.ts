@@ -32,16 +32,3 @@ export const formatQuantity = (
     minimumFractionDigits: 0,
     maximumFractionDigits: maxFractionDigits,
   }).format(value)
-
-export const formatShortDate = (
-  isoDate: string,
-  locale: AppLanguage = 'pt-BR',
-): string => {
-  const [year, month, day] = isoDate.split('-').map(Number)
-  if (!year || !month || !day) return isoDate
-  return new Intl.DateTimeFormat(locale, {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  }).format(new Date(year, month - 1, day))
-}
