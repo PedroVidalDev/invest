@@ -1,7 +1,11 @@
 'use client'
 
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { ActionMenuModal } from '@/components/ActionMenuModal'
+import { ConfirmActionModal } from '@/components/ConfirmActionModal'
 import { useLanguageContext } from '@/contexts/LanguageContext'
+import { formatMessage } from '@/i18n'
 import {
   formatCurrencyBRL,
   formatPercentSigned,
@@ -9,7 +13,12 @@ import {
   MASKED_CURRENCY,
 } from '@/utils/format'
 import { computePositionMetrics } from './helpers'
-import type { PositionListTableProps } from './types'
+import type { AssetPosition, PositionListTableProps } from './types'
+
+type PendingPositionConfirm = {
+  action: 'sell' | 'delete'
+  position: AssetPosition
+}
 
 export const PositionListTable = ({
   positions,
@@ -19,9 +28,14 @@ export const PositionListTable = ({
   accentVariant,
   quantityDecimals = 2,
   hideValues,
+  onSellPosition,
+  onDeletePosition,
 }: PositionListTableProps) => {
   const router = useRouter()
   const { language, t } = useLanguageContext()
+  const [menuTarget, setMenuTarget] = useState<AssetPosition | null>(null)
+  const [confirmTarget, setConfirmTarget] =
+    useState<PendingPositionConfirm | null>(null)
 
   const badgeClass =
     accentVariant === 'emerald'
@@ -113,127 +127,229 @@ export const PositionListTable = ({
         </div>
 
         <div className='overflow-x-auto'>
-          <table className='w-full min-w-[600px] border-collapse text-left'>
-            <thead>
-              <tr className='border-border-subtle text-subtle border-b text-[11px] font-semibold tracking-wider uppercase'>
-                <th className='py-3 pr-4'>{assetColumnLabel}</th>
-                <th className='hidden py-3 pr-4 text-right sm:table-cell'>
-                  {t.positions.quantity}
-                </th>
-                <th className='py-3 pr-4 text-right'>
-                  {t.positions.averagePrice}
-                </th>
-                <th className='py-3 pr-4 text-right'>
-                  {t.positions.currentPrice}
-                </th>
-                <th className='py-3 pr-4 text-right'>{t.positions.result}</th>
-                <th className='w-28 py-3 text-right'>
-                  <span className='sr-only'>{t.positions.viewDetailsHint}</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody className='divide-border-subtle/60 divide-y'>
-              {positions.map((position) => {
-                const metrics = computePositionMetrics(position)
-                const isPositive = metrics.profitAmount >= 0
-                const href = `${detailBasePath}?ticker=${encodeURIComponent(position.ticker)}`
+          {positions.length === 0 ? (
+            <div className='bg-surface-elevated/50 border-border-subtle flex flex-col items-center justify-center rounded-2xl border border-dashed px-6 py-12 text-center'>
+              <p className='text-foreground text-sm font-semibold'>
+                {t.positions.emptyListTitle}
+              </p>
+              <p className='text-muted mt-1 text-xs'>
+                {t.positions.emptyListDescription}
+              </p>
+            </div>
+          ) : (
+            <table className='w-full min-w-[600px] border-collapse text-left'>
+              <thead>
+                <tr className='border-border-subtle text-subtle border-b text-[11px] font-semibold tracking-wider uppercase'>
+                  <th className='py-3 pr-4'>{assetColumnLabel}</th>
+                  <th className='hidden py-3 pr-4 text-right sm:table-cell'>
+                    {t.positions.quantity}
+                  </th>
+                  <th className='py-3 pr-4 text-right'>
+                    {t.positions.averagePrice}
+                  </th>
+                  <th className='py-3 pr-4 text-right'>
+                    {t.positions.currentPrice}
+                  </th>
+                  <th className='py-3 pr-4 text-right'>{t.positions.result}</th>
+                  <th className='w-12 py-3 text-right'>
+                    <span className='sr-only'>{t.positions.actionsColumn}</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody className='divide-border-subtle/60 divide-y'>
+                {positions.map((position) => {
+                  const metrics = computePositionMetrics(position)
+                  const isPositive = metrics.profitAmount >= 0
+                  const href = `${detailBasePath}?ticker=${encodeURIComponent(position.ticker)}`
 
-                return (
-                  <tr
-                    key={position.ticker}
-                    role='link'
-                    tabIndex={0}
-                    onClick={() => router.push(href)}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault()
-                        router.push(href)
-                      }
-                    }}
-                    className='hover:bg-surface-elevated/65 focus-visible:bg-surface-elevated/80 group cursor-pointer transition-colors outline-none'
-                  >
-                    <td className='py-4 pr-4'>
-                      <div className='flex items-center gap-3'>
-                        <span
-                          className={`${badgeClass} inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border text-[11px] font-bold tracking-tight`}
-                        >
-                          {position.ticker.slice(0, 4)}
-                        </span>
-                        <div className='min-w-0'>
-                          <p className='text-foreground text-sm font-semibold'>
-                            {position.ticker}
-                          </p>
-                          <p className='text-muted truncate text-xs'>
-                            {position.name}
-                          </p>
+                  return (
+                    <tr
+                      key={position.ticker}
+                      role='link'
+                      tabIndex={0}
+                      onClick={() => router.push(href)}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                          event.preventDefault()
+                          router.push(href)
+                        }
+                      }}
+                      className='hover:bg-surface-elevated/65 focus-visible:bg-surface-elevated/80 group cursor-pointer transition-colors outline-none'
+                    >
+                      <td className='py-4 pr-4'>
+                        <div className='flex items-center gap-3'>
+                          <span
+                            className={`${badgeClass} inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border text-[11px] font-bold tracking-tight`}
+                          >
+                            {position.ticker.slice(0, 4)}
+                          </span>
+                          <div className='min-w-0'>
+                            <p className='text-foreground text-sm font-semibold'>
+                              {position.ticker}
+                            </p>
+                            <p className='text-muted truncate text-xs'>
+                              {position.name}
+                            </p>
+                          </div>
                         </div>
-                      </div>
-                    </td>
+                      </td>
 
-                    <td className='text-muted hidden py-4 pr-4 text-right text-sm font-medium tabular-nums sm:table-cell'>
-                      {hideValues
-                        ? '•••'
-                        : formatQuantity(
-                            metrics.totalQuantity,
-                            language,
-                            quantityDecimals,
+                      <td className='text-muted hidden py-4 pr-4 text-right text-sm font-medium tabular-nums sm:table-cell'>
+                        {hideValues
+                          ? '•••'
+                          : formatQuantity(
+                              metrics.totalQuantity,
+                              language,
+                              quantityDecimals,
+                            )}
+                      </td>
+
+                      <td className='text-foreground py-4 pr-4 text-right text-sm font-medium tabular-nums'>
+                        {formatCurrencyBRL(metrics.averagePrice, language)}
+                      </td>
+
+                      <td className='text-foreground py-4 pr-4 text-right text-sm font-semibold tabular-nums'>
+                        {formatCurrencyBRL(position.currentPrice, language)}
+                      </td>
+
+                      <td className='py-4 pr-4 text-right'>
+                        <div className='flex flex-col items-end gap-0.5 tabular-nums'>
+                          <span
+                            className={[
+                              'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold',
+                              isPositive
+                                ? 'bg-accent-emerald/15 text-accent-emerald'
+                                : 'bg-error-surface text-error-text',
+                            ].join(' ')}
+                          >
+                            {formatPercentSigned(
+                              metrics.profitPercent,
+                              language,
+                            )}
+                          </span>
+                          <span className='text-muted text-[11px]'>
+                            {hideValues
+                              ? '•••'
+                              : `${isPositive ? '+' : ''} ${formatCurrencyBRL(metrics.profitAmount, language)}`}
+                          </span>
+                        </div>
+                      </td>
+
+                      <td className='py-4 text-right'>
+                        <button
+                          type='button'
+                          onClick={(event) => {
+                            event.stopPropagation()
+                            setMenuTarget(position)
+                          }}
+                          aria-label={formatMessage(
+                            t.positions.openActionsAria,
+                            {
+                              item: position.ticker,
+                            },
                           )}
-                    </td>
-
-                    <td className='text-foreground py-4 pr-4 text-right text-sm font-medium tabular-nums'>
-                      {formatCurrencyBRL(metrics.averagePrice, language)}
-                    </td>
-
-                    <td className='text-foreground py-4 pr-4 text-right text-sm font-semibold tabular-nums'>
-                      {formatCurrencyBRL(position.currentPrice, language)}
-                    </td>
-
-                    <td className='py-4 pr-4 text-right'>
-                      <div className='flex flex-col items-end gap-0.5 tabular-nums'>
-                        <span
-                          className={[
-                            'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold',
-                            isPositive
-                              ? 'bg-accent-emerald/15 text-accent-emerald'
-                              : 'bg-error-surface text-error-text',
-                          ].join(' ')}
+                          aria-haspopup='dialog'
+                          className='text-muted hover:text-foreground hover:bg-surface-elevated border-transparent hover:border-border-subtle inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border transition-colors'
                         >
-                          {formatPercentSigned(metrics.profitPercent, language)}
-                        </span>
-                        <span className='text-muted text-[11px]'>
-                          {hideValues
-                            ? '•••'
-                            : `${isPositive ? '+' : ''} ${formatCurrencyBRL(metrics.profitAmount, language)}`}
-                        </span>
-                      </div>
-                    </td>
-
-                    <td className='py-4 text-right'>
-                      <span className='text-primary inline-flex items-center gap-1 text-xs font-semibold opacity-80 transition-all group-hover:opacity-100'>
-                        <span>{t.positions.viewDetailsHint}</span>
-                        <svg
-                          viewBox='0 0 24 24'
-                          fill='none'
-                          className='h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5'
-                          stroke='currentColor'
-                          strokeWidth='2'
-                          aria-hidden='true'
-                        >
-                          <path
-                            strokeLinecap='round'
-                            strokeLinejoin='round'
-                            d='M9 6l6 6-6 6'
-                          />
-                        </svg>
-                      </span>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
+                          <svg
+                            viewBox='0 0 24 24'
+                            fill='currentColor'
+                            className='h-4 w-4'
+                            aria-hidden='true'
+                          >
+                            <circle cx='12' cy='5' r='1.75' />
+                            <circle cx='12' cy='12' r='1.75' />
+                            <circle cx='12' cy='19' r='1.75' />
+                          </svg>
+                        </button>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          )}
         </div>
       </section>
+
+      {/* Animated 3-dots Action Menu */}
+      <ActionMenuModal
+        isOpen={Boolean(menuTarget)}
+        title={
+          menuTarget
+            ? formatMessage(t.positions.menu.title, {
+                item: menuTarget.ticker,
+              })
+            : ''
+        }
+        subtitle={t.positions.menu.subtitle}
+        closeAriaLabel={t.positions.menu.closeAria}
+        onClose={() => setMenuTarget(null)}
+        actions={
+          menuTarget
+            ? [
+                {
+                  id: 'sell',
+                  label: t.positions.menu.sell,
+                  description: t.positions.menu.sellDescription,
+                  icon: 'sell',
+                  tone: 'emerald',
+                  onSelect: () =>
+                    setConfirmTarget({ action: 'sell', position: menuTarget }),
+                },
+                {
+                  id: 'delete',
+                  label: t.positions.menu.delete,
+                  description: t.positions.menu.deleteDescription,
+                  icon: 'delete',
+                  tone: 'danger',
+                  onSelect: () =>
+                    setConfirmTarget({
+                      action: 'delete',
+                      position: menuTarget,
+                    }),
+                },
+              ]
+            : []
+        }
+      />
+
+      {/* Confirmation Modal for Sell / Delete */}
+      <ConfirmActionModal
+        isOpen={Boolean(confirmTarget)}
+        title={
+          confirmTarget?.action === 'sell'
+            ? t.positions.confirm.sellTitle
+            : t.positions.confirm.deleteTitle
+        }
+        description={
+          confirmTarget
+            ? formatMessage(
+                confirmTarget.action === 'sell'
+                  ? t.positions.confirm.sellPositionDescription
+                  : t.positions.confirm.deletePositionDescription,
+                { item: confirmTarget.position.ticker },
+              )
+            : ''
+        }
+        confirmLabel={
+          confirmTarget?.action === 'sell'
+            ? t.positions.confirm.sellConfirmButton
+            : t.positions.confirm.deleteConfirmButton
+        }
+        cancelLabel={t.positions.confirm.cancelButton}
+        closeAriaLabel={t.positions.confirm.closeAria}
+        tone={confirmTarget?.action === 'sell' ? 'emerald' : 'danger'}
+        onClose={() => setConfirmTarget(null)}
+        onConfirm={() => {
+          if (!confirmTarget) return
+          if (confirmTarget.action === 'sell') {
+            onSellPosition(confirmTarget.position.ticker)
+          } else {
+            onDeletePosition(confirmTarget.position.ticker)
+          }
+        }}
+      />
     </div>
   )
 }

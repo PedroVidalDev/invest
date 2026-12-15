@@ -1,18 +1,22 @@
 'use client'
 
+import { useState } from 'react'
 import Link from 'next/link'
+import { ActionMenuModal } from '@/components/ActionMenuModal'
 import { Button } from '@/components/Button'
+import { ConfirmActionModal } from '@/components/ConfirmActionModal'
 import { computePositionMetrics } from '@/components/PositionListTable/helpers'
+import type { PurchaseLot } from '@/components/PositionListTable/types'
+import { PositionLotModal } from '@/components/PositionLotModal'
 import { useLanguageContext } from '@/contexts/LanguageContext'
 import { formatMessage } from '@/i18n'
 import {
   formatCurrencyBRL,
   formatPercentSigned,
   formatQuantity,
-  formatShortDate,
   MASKED_CURRENCY,
 } from '@/utils/format'
-import type { PositionDetailViewProps } from './types'
+import type { PendingLotConfirm, PositionDetailViewProps } from './types'
 
 export const PositionDetailView = ({
   position,
@@ -21,8 +25,19 @@ export const PositionDetailView = ({
   accentVariant,
   quantityDecimals = 2,
   hideValues,
+  onAddLot,
+  onEditLot,
+  onSellLot,
+  onDeleteLot,
 }: PositionDetailViewProps) => {
   const { language, t } = useLanguageContext()
+
+  const [menuLot, setMenuLot] = useState<PurchaseLot | null>(null)
+  const [confirmTarget, setConfirmTarget] = useState<PendingLotConfirm | null>(
+    null,
+  )
+  const [isAddLotOpen, setIsAddLotOpen] = useState(false)
+  const [editingLot, setEditingLot] = useState<PurchaseLot | null>(null)
 
   const badgeClass =
     accentVariant === 'emerald'
@@ -53,7 +68,7 @@ export const PositionDetailView = ({
 
   return (
     <div className='flex flex-col gap-5'>
-      {/* Top Navigation & Alert CTA */}
+      {/* Top Navigation & Action CTAs */}
       <div className='flex flex-wrap items-center justify-between gap-3'>
         <Link
           href={backHref}
@@ -76,24 +91,49 @@ export const PositionDetailView = ({
           <span>{backLabel}</span>
         </Link>
 
-        {/* Register Alert Button (UI-only for now) */}
-        <Button type='button' variant='primary' size='md'>
-          <svg
-            viewBox='0 0 24 24'
-            fill='none'
-            className='h-4 w-4'
-            stroke='currentColor'
-            strokeWidth='2'
-            aria-hidden='true'
+        <div className='flex flex-wrap items-center gap-2.5'>
+          <Button
+            type='button'
+            variant='emerald'
+            size='md'
+            onClick={() => setIsAddLotOpen(true)}
           >
-            <path
-              strokeLinecap='round'
-              strokeLinejoin='round'
-              d='M15 17H5.5a1.5 1.5 0 01-1.2-2.4L6 12.2V9a6 6 0 1112 0v3.2l1.7 2.4a1.5 1.5 0 01-1.2 2.4H15zm-5 0a2 2 0 004 0'
-            />
-          </svg>
-          <span>{t.positions.registerAlertButton}</span>
-        </Button>
+            <svg
+              viewBox='0 0 24 24'
+              fill='none'
+              className='h-4 w-4'
+              stroke='currentColor'
+              strokeWidth='2.2'
+              aria-hidden='true'
+            >
+              <path
+                strokeLinecap='round'
+                strokeLinejoin='round'
+                d='M12 5v14M5 12h14'
+              />
+            </svg>
+            <span>{t.positions.addPurchaseButton}</span>
+          </Button>
+
+          {/* Register Alert Button (UI-only for now) */}
+          <Button type='button' variant='primary' size='md'>
+            <svg
+              viewBox='0 0 24 24'
+              fill='none'
+              className='h-4 w-4'
+              stroke='currentColor'
+              strokeWidth='2'
+              aria-hidden='true'
+            >
+              <path
+                strokeLinecap='round'
+                strokeLinejoin='round'
+                d='M15 17H5.5a1.5 1.5 0 01-1.2-2.4L6 12.2V9a6 6 0 1112 0v3.2l1.7 2.4a1.5 1.5 0 01-1.2 2.4H15zm-5 0a2 2 0 004 0'
+              />
+            </svg>
+            <span>{t.positions.registerAlertButton}</span>
+          </Button>
+        </div>
       </div>
 
       {/* Asset Header Summary Card */}
@@ -190,96 +230,228 @@ export const PositionDetailView = ({
         </div>
 
         <div className='overflow-x-auto'>
-          <table className='w-full min-w-[640px] border-collapse text-left'>
-            <thead>
-              <tr className='border-border-subtle text-subtle border-b text-[11px] font-semibold tracking-wider uppercase'>
-                <th className='py-3 pr-4'>{t.positions.buyDate}</th>
-                <th className='py-3 pr-4 text-right'>{t.positions.quantity}</th>
-                <th className='py-3 pr-4 text-right'>{t.positions.buyPrice}</th>
-                <th className='py-3 pr-4 text-right'>
-                  {t.positions.currentPrice}
-                </th>
-                <th className='hidden py-3 pr-4 text-right md:table-cell'>
-                  {t.positions.currentLotValue}
-                </th>
-                <th className='py-3 text-right'>{t.positions.lotResult}</th>
-              </tr>
-            </thead>
-            <tbody className='divide-border-subtle/60 divide-y'>
-              {position.lots.map((lot) => {
-                const lotCost = lot.quantity * lot.buyPrice
-                const lotCurrent = lot.quantity * position.currentPrice
-                const lotProfit = lotCurrent - lotCost
-                const lotPercent = lotCost > 0 ? (lotProfit / lotCost) * 100 : 0
-                const isPositive = lotProfit >= 0
+          {position.lots.length === 0 ? (
+            <div className='bg-surface-elevated/50 border-border-subtle flex flex-col items-center justify-center rounded-2xl border border-dashed px-6 py-12 text-center'>
+              <p className='text-foreground text-sm font-semibold'>
+                {t.positions.emptyLotsTitle}
+              </p>
+              <p className='text-muted mt-1 text-xs'>
+                {t.positions.emptyLotsDescription}
+              </p>
+            </div>
+          ) : (
+            <table className='w-full min-w-[480px] border-collapse text-left'>
+              <thead>
+                <tr className='border-border-subtle text-subtle border-b text-[11px] font-semibold tracking-wider uppercase'>
+                  <th className='py-3 pr-4'>{t.positions.quantity}</th>
+                  <th className='py-3 pr-4 text-right'>
+                    {t.positions.buyPrice}
+                  </th>
+                  <th className='hidden py-3 pr-4 text-right sm:table-cell'>
+                    {t.positions.currentLotValue}
+                  </th>
+                  <th className='py-3 pr-4 text-right'>
+                    {t.positions.lotResult}
+                  </th>
+                  <th className='w-12 py-3 text-right'>
+                    <span className='sr-only'>{t.positions.actionsColumn}</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody className='divide-border-subtle/60 divide-y'>
+                {position.lots.map((lot) => {
+                  const lotCost = lot.quantity * lot.buyPrice
+                  const lotCurrent = lot.quantity * position.currentPrice
+                  const lotProfit = lotCurrent - lotCost
+                  const lotPercent =
+                    lotCost > 0 ? (lotProfit / lotCost) * 100 : 0
+                  const isPositive = lotProfit >= 0
 
-                return (
-                  <tr
-                    key={lot.id}
-                    className='hover:bg-surface-elevated/55 transition-colors'
-                  >
-                    <td className='text-foreground py-3.5 pr-4 text-sm font-medium whitespace-nowrap'>
-                      {formatShortDate(lot.date, language)}
-                    </td>
+                  return (
+                    <tr
+                      key={lot.id}
+                      className='hover:bg-surface-elevated/55 transition-colors'
+                    >
+                      <td className='text-foreground py-3.5 pr-4 text-sm font-semibold tabular-nums'>
+                        {hideValues
+                          ? '•••'
+                          : formatQuantity(
+                              lot.quantity,
+                              language,
+                              quantityDecimals,
+                            )}
+                      </td>
 
-                    <td className='text-muted py-3.5 pr-4 text-right text-sm font-medium tabular-nums'>
-                      {hideValues
-                        ? '•••'
-                        : formatQuantity(
-                            lot.quantity,
-                            language,
-                            quantityDecimals,
-                          )}
-                    </td>
+                      <td className='text-foreground py-3.5 pr-4 text-right text-sm font-medium tabular-nums'>
+                        {formatCurrencyBRL(lot.buyPrice, language)}
+                      </td>
 
-                    <td className='text-foreground py-3.5 pr-4 text-right text-sm font-medium tabular-nums'>
-                      {formatCurrencyBRL(lot.buyPrice, language)}
-                    </td>
+                      <td className='text-muted hidden py-3.5 pr-4 text-right text-sm tabular-nums sm:table-cell'>
+                        {hideValues
+                          ? MASKED_CURRENCY
+                          : formatCurrencyBRL(lotCurrent, language)}
+                      </td>
 
-                    <td className='text-foreground py-3.5 pr-4 text-right text-sm font-semibold tabular-nums'>
-                      {formatCurrencyBRL(position.currentPrice, language)}
-                    </td>
-
-                    <td className='text-muted hidden py-3.5 pr-4 text-right text-sm tabular-nums md:table-cell'>
-                      {hideValues
-                        ? MASKED_CURRENCY
-                        : formatCurrencyBRL(lotCurrent, language)}
-                    </td>
-
-                    <td className='py-3.5 text-right'>
-                      <div className='flex flex-col items-end gap-1 tabular-nums'>
-                        <span
-                          className={[
-                            'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold',
-                            isPositive
-                              ? 'bg-accent-emerald/15 text-accent-emerald'
-                              : 'bg-error-surface text-error-text',
-                          ].join(' ')}
-                        >
-                          <span>
+                      <td className='py-3.5 pr-4 text-right'>
+                        <div className='flex flex-col items-end gap-0.5 tabular-nums'>
+                          <span
+                            className={[
+                              'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold',
+                              isPositive
+                                ? 'bg-accent-emerald/15 text-accent-emerald'
+                                : 'bg-error-surface text-error-text',
+                            ].join(' ')}
+                          >
                             {formatPercentSigned(lotPercent, language)}
                           </span>
-                          <span className='text-[10px] opacity-80'>
-                            ·{' '}
-                            {isPositive
-                              ? t.positions.sellOpportunity
-                              : t.positions.belowCost}
+                          <span className='text-muted text-[11px]'>
+                            {hideValues
+                              ? '•••'
+                              : `${isPositive ? '+' : ''} ${formatCurrencyBRL(lotProfit, language)}`}
                           </span>
-                        </span>
-                        <span className='text-muted text-[11px]'>
-                          {hideValues
-                            ? '•••'
-                            : `${isPositive ? '+' : ''} ${formatCurrencyBRL(lotProfit, language)}`}
-                        </span>
-                      </div>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
+                        </div>
+                      </td>
+
+                      <td className='py-3.5 text-right'>
+                        <button
+                          type='button'
+                          onClick={() => setMenuLot(lot)}
+                          aria-label={formatMessage(
+                            t.positions.openActionsAria,
+                            {
+                              item: position.ticker,
+                            },
+                          )}
+                          aria-haspopup='dialog'
+                          className='text-muted hover:text-foreground hover:bg-surface-elevated border-transparent hover:border-border-subtle inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border transition-colors'
+                        >
+                          <svg
+                            viewBox='0 0 24 24'
+                            fill='currentColor'
+                            className='h-4 w-4'
+                            aria-hidden='true'
+                          >
+                            <circle cx='12' cy='5' r='1.75' />
+                            <circle cx='12' cy='12' r='1.75' />
+                            <circle cx='12' cy='19' r='1.75' />
+                          </svg>
+                        </button>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          )}
         </div>
       </section>
+
+      {/* Animated 3-dots Action Menu for Lot */}
+      <ActionMenuModal
+        isOpen={Boolean(menuLot)}
+        title={formatMessage(t.positions.menu.title, { item: position.ticker })}
+        subtitle={t.positions.menu.subtitle}
+        closeAriaLabel={t.positions.menu.closeAria}
+        onClose={() => setMenuLot(null)}
+        actions={
+          menuLot
+            ? [
+                {
+                  id: 'edit',
+                  label: t.positions.menu.edit,
+                  description: t.positions.menu.editDescription,
+                  icon: 'edit',
+                  tone: 'primary',
+                  onSelect: () => setEditingLot(menuLot),
+                },
+                {
+                  id: 'sell',
+                  label: t.positions.menu.sell,
+                  description: t.positions.menu.sellDescription,
+                  icon: 'sell',
+                  tone: 'emerald',
+                  onSelect: () =>
+                    setConfirmTarget({ action: 'sell', lot: menuLot }),
+                },
+                {
+                  id: 'delete',
+                  label: t.positions.menu.delete,
+                  description: t.positions.menu.deleteDescription,
+                  icon: 'delete',
+                  tone: 'danger',
+                  onSelect: () =>
+                    setConfirmTarget({ action: 'delete', lot: menuLot }),
+                },
+              ]
+            : []
+        }
+      />
+
+      {/* Confirmation Modal for Sell / Delete Lot */}
+      <ConfirmActionModal
+        isOpen={Boolean(confirmTarget)}
+        title={
+          confirmTarget?.action === 'sell'
+            ? t.positions.confirm.sellTitle
+            : t.positions.confirm.deleteTitle
+        }
+        description={
+          confirmTarget
+            ? formatMessage(
+                confirmTarget.action === 'sell'
+                  ? t.positions.confirm.sellLotDescription
+                  : t.positions.confirm.deleteLotDescription,
+                { item: position.ticker },
+              )
+            : ''
+        }
+        confirmLabel={
+          confirmTarget?.action === 'sell'
+            ? t.positions.confirm.sellConfirmButton
+            : t.positions.confirm.deleteConfirmButton
+        }
+        cancelLabel={t.positions.confirm.cancelButton}
+        closeAriaLabel={t.positions.confirm.closeAria}
+        tone={confirmTarget?.action === 'sell' ? 'emerald' : 'danger'}
+        onClose={() => setConfirmTarget(null)}
+        onConfirm={() => {
+          if (!confirmTarget) return
+          if (confirmTarget.action === 'sell') {
+            onSellLot(confirmTarget.lot.id)
+          } else {
+            onDeleteLot(confirmTarget.lot.id)
+          }
+        }}
+      />
+
+      {/* Add Lot Modal */}
+      <PositionLotModal
+        key={isAddLotOpen ? 'add-lot-open' : 'add-lot-closed'}
+        isOpen={isAddLotOpen}
+        mode='add-lot'
+        assetTicker={position.ticker}
+        onClose={() => setIsAddLotOpen(false)}
+        onSave={(result) =>
+          onAddLot({ quantity: result.quantity, buyPrice: result.buyPrice })
+        }
+      />
+
+      {/* Edit Lot Modal */}
+      <PositionLotModal
+        key={editingLot?.id ?? 'edit-lot-closed'}
+        isOpen={Boolean(editingLot)}
+        mode='edit-lot'
+        assetTicker={position.ticker}
+        editingLot={editingLot}
+        onClose={() => setEditingLot(null)}
+        onSave={(result) => {
+          if (!editingLot) return
+          onEditLot(editingLot.id, {
+            quantity: result.quantity,
+            buyPrice: result.buyPrice,
+          })
+        }}
+      />
     </div>
   )
 }

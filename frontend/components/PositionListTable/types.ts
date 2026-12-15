@@ -1,6 +1,5 @@
 export interface PurchaseLot {
   id: string
-  date: string
   quantity: number
   buyPrice: number
 }
@@ -20,4 +19,6 @@ export interface PositionListTableProps {
   accentVariant: 'emerald' | 'violet'
   quantityDecimals?: number
   hideValues: boolean
+  onSellPosition: (ticker: string) => void
+  onDeletePosition: (ticker: string) => void
 }
