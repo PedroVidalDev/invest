@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: dark;
   --theme-canvas: #060d21;
   --theme-canvas-top: #0d3282;
   --theme-surface: #0d1a38;
@@ -15,9 +16,14 @@
   --theme-success-surface: #0d2b24;
   --theme-success-text: #6ee7b7;
   --theme-shadow: 0 24px 64px -16px rgba(2, 6, 23, 0.72);
+  --theme-scrollbar-track: #071128;
+  --theme-scrollbar-thumb: #1f3666;
+  --theme-scrollbar-thumb-hover: #2d55a6;
+  --theme-scrollbar-thumb-active: #155eef;
 }
 
 [data-theme='light'] {
+  color-scheme: light;
   --theme-canvas: #eff4ff;
   --theme-canvas-top: #dce8ff;
   --theme-surface: #ffffff;
@@ -32,6 +38,10 @@
   --theme-success-surface: #dcfce7;
   --theme-success-text: #15803d;
   --theme-shadow: 0 24px 60px -20px rgba(15, 23, 42, 0.14);
+  --theme-scrollbar-track: #e6eefc;
+  --theme-scrollbar-thumb: #b9ccf0;
+  --theme-scrollbar-thumb-hover: #7aa2eb;
+  --theme-scrollbar-thumb-active: #155eef;
 }
 
 @theme inline {
@@ -145,4 +155,49 @@ body {
 
 .shadow-invest-card {
   box-shadow: var(--theme-shadow);
+}
+
+/* Custom Theme-Aware Scrollbars (Site & Containers) */
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html::-webkit-scrollbar-track {
+  background: var(--theme-scrollbar-track);
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--theme-scrollbar-thumb);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+  transition: background-color 150ms ease;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--theme-scrollbar-thumb-hover);
+}
+
+*::-webkit-scrollbar-thumb:active {
+  background-color: var(--theme-scrollbar-thumb-active);
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--theme-scrollbar-thumb) transparent;
+  }
+
+  html {
+    scrollbar-color: var(--theme-scrollbar-thumb) var(--theme-scrollbar-track);
+  }
 }
