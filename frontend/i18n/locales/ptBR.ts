@@ -276,7 +276,13 @@ export const ptBR = {
           label: 'Criptomoedas',
           subtitle: 'Ativos digitais · Inovação',
         },
+        unapplied: {
+          shortLabel: 'Não aplicado',
+          label: 'Não aplicado',
+          subtitle: 'Dinheiro parado · Saldo disponível para compras',
+        },
       },
+      availableForPurchase: 'Pronto para investir',
     },
     marketTable: {
       sectionAriaLabel: 'Valores atuais dos ativos',
@@ -426,17 +432,53 @@ export const ptBR = {
     confirm: {
       closeAria: 'Fechar confirmação',
       cancelButton: 'Cancelar',
-      sellTitle: 'Confirmar venda',
-      sellPositionDescription:
-        'Deseja confirmar a venda de toda a posição em {item}?',
-      sellLotDescription: 'Deseja confirmar a venda deste lote de {item}?',
-      sellConfirmButton: 'Confirmar venda',
       deleteTitle: 'Confirmar exclusão',
       deletePositionDescription:
         'Tem certeza que deseja excluir {item} da sua carteira? Esta ação não pode ser desfeita.',
       deleteLotDescription:
         'Tem certeza que deseja excluir este lote de {item}? Esta ação não pode ser desfeita.',
       deleteConfirmButton: 'Confirmar exclusão',
+    },
+    sellModal: {
+      title: 'Vender {ticker}',
+      subtitleCrypto:
+        'Informe a quantidade e a moeda para conversão do valor vendido.',
+      subtitleStock:
+        'Informe a quantidade a vender. O valor será creditado em Não aplicado.',
+      closeAria: 'Fechar modal de venda',
+      quantityLabel: 'Quantidade para vender',
+      quantityPlaceholder: 'Informe a quantidade',
+      availableHint: 'Disponível: {max} {ticker}',
+      maxButton: 'Máx',
+      conversionCurrencyLabel: 'Converter para a moeda',
+      defaultPreferenceTag: 'Padrão das preferências',
+      stockDestinationTitle: 'Destino do valor: Não aplicado',
+      stockDestinationSubtitle:
+        'Vendas de ações são creditadas automaticamente no seu saldo de dinheiro parado (BRL).',
+      previewLabel: 'Prévia estimada da venda',
+      previewEmpty: 'Digite uma quantidade válida para ver o valor estimado.',
+      previewCreditNote: 'Será adicionado ao saldo de Não aplicado.',
+      previewConversionNote: 'Equivalente a {brl} na cotação atual.',
+      cancelButton: 'Cancelar',
+      confirmButton: 'Confirmar venda',
+      validationRequired: 'Informe uma quantidade maior que zero.',
+      validationExceedsMax:
+        'A quantidade não pode ultrapassar o disponível ({max} {ticker}).',
+    },
+    idleCashFunding: {
+      toggleTitle: 'Usar dinheiro parado (Não aplicado)',
+      availableBadge: 'Disponível: {amount}',
+      amountLabel: 'Valor a usar do saldo Não aplicado (R$)',
+      useMaxButton: 'Usar máximo',
+      fromIdleLabel: 'De Não aplicado',
+      externalContributionLabel: 'Aporte externo',
+      remainingIdleLabel: 'Restante em Não aplicado',
+      noBalanceHint:
+        'Você não possui saldo disponível em Não aplicado no momento.',
+      validationExceedsAvailable:
+        'O valor não pode ultrapassar o saldo disponível em Não aplicado.',
+      validationExceedsTotal:
+        'O valor não pode ultrapassar o total desta compra.',
     },
     formModal: {
       closeAria: 'Fechar formulário',
@@ -543,6 +585,27 @@ export const ptBR = {
     languageSectionTitle: 'Idioma',
     languageSectionSubtitle:
       'Selecione o idioma de exibição de menus, rótulos e formatação numérica.',
+    cryptoCurrencySectionTitle: 'Moeda padrão de conversão (Cripto)',
+    cryptoCurrencySectionSubtitle:
+      'Escolha a moeda padrão para a qual o valor será convertido ao vender criptomoedas. Vendas de ações vão sempre para Não aplicado (BRL).',
+    cryptoCurrencies: {
+      USDT: {
+        name: 'Tether USD',
+        description: 'Stablecoin padrão para liquidez em corretoras cripto.',
+      },
+      BRL: {
+        name: 'Real Brasileiro',
+        description: 'Conversão direta para moeda local (R$).',
+      },
+      USDC: {
+        name: 'USD Coin',
+        description: 'Stablecoin lastreada em dólar com alta liquidez.',
+      },
+      USD: {
+        name: 'Dólar Americano',
+        description: 'Conversão em dólar fiduciário (US$).',
+      },
+    },
     savedLocallyHint:
       'Suas preferências são aplicadas imediatamente e salvas no navegador.',
   },

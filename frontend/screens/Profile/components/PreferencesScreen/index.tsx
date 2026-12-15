@@ -1,10 +1,17 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { AppShell } from '@/components/AppShell'
 import { useLanguageContext } from '@/contexts/LanguageContext'
 import { useThemeContext } from '@/contexts/ThemeContext'
 import type { AppLanguage } from '@/storage/language'
+import {
+  CRYPTO_CONVERSION_CURRENCIES,
+  getCryptoConversionCurrency,
+  saveCryptoConversionCurrency,
+  type CryptoConversionCurrency,
+} from '@/storage/preferences'
 import type { ThemePreference } from '@/storage/theme'
 
 const THEME_PREFERENCES: ThemePreference[] = ['dark', 'light', 'system']
@@ -74,6 +81,23 @@ const renderThemeIcon = (mode: ThemePreference) => {
 export const PreferencesScreen = () => {
   const { preference, setPreference } = useThemeContext()
   const { language, setLanguage, t } = useLanguageContext()
+  const [cryptoCurrency, setCryptoCurrency] =
+    useState<CryptoConversionCurrency>('USDT')
+
+  useEffect(() => {
+    const stored = getCryptoConversionCurrency()
+    if (stored === 'USDT') return
+
+    const frame = window.requestAnimationFrame(() => {
+      setCryptoCurrency(stored)
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [])
+
+  const handleSelectCryptoCurrency = (currency: CryptoConversionCurrency) => {
+    setCryptoCurrency(currency)
+    saveCryptoConversionCurrency(currency)
+  }
 
   return (
     <AppShell
@@ -138,7 +162,7 @@ export const PreferencesScreen = () => {
                     className={[
                       'inline-flex h-10 w-10 items-center justify-center rounded-xl border',
                       isSelected
-                        ? 'bg-primary text-white border-primary'
+                        ? 'bg-primary border-primary text-white'
                         : 'bg-surface text-muted border-border-subtle',
                     ].join(' ')}
                   >
@@ -222,6 +246,71 @@ export const PreferencesScreen = () => {
                     'h-4 w-4 shrink-0 rounded-full border-2 transition-colors',
                     isSelected
                       ? 'border-primary bg-primary'
+                      : 'border-border-subtle bg-transparent',
+                  ].join(' ')}
+                  aria-hidden='true'
+                />
+              </button>
+            )
+          })}
+        </div>
+      </section>
+
+      {/* Default Crypto Conversion Currency Section */}
+      <section className='bg-surface/95 border-border-subtle shadow-invest-card rounded-3xl border p-5 backdrop-blur-xl sm:p-6'>
+        <div className='mb-4'>
+          <h2 className='text-foreground text-base font-bold tracking-tight'>
+            {t.preferences.cryptoCurrencySectionTitle}
+          </h2>
+          <p className='text-muted mt-1 text-xs leading-relaxed'>
+            {t.preferences.cryptoCurrencySectionSubtitle}
+          </p>
+        </div>
+
+        <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
+          {CRYPTO_CONVERSION_CURRENCIES.map((currency) => {
+            const isSelected = cryptoCurrency === currency
+            const copy = t.preferences.cryptoCurrencies[currency]
+
+            return (
+              <button
+                key={currency}
+                type='button'
+                onClick={() => handleSelectCryptoCurrency(currency)}
+                aria-pressed={isSelected}
+                className={[
+                  'flex cursor-pointer items-start justify-between gap-3 rounded-2xl border p-4 text-left transition-all duration-150',
+                  isSelected
+                    ? 'bg-accent-violet/12 border-accent-violet ring-accent-violet/25 ring-2'
+                    : 'bg-surface-elevated/60 border-border-subtle hover:border-accent-violet/50',
+                ].join(' ')}
+              >
+                <div className='flex items-start gap-3'>
+                  <span
+                    className={[
+                      'inline-flex h-10 w-12 shrink-0 items-center justify-center rounded-xl border text-xs font-bold',
+                      isSelected
+                        ? 'bg-accent-violet border-accent-violet text-white'
+                        : 'bg-surface border-border-subtle text-muted',
+                    ].join(' ')}
+                  >
+                    {currency}
+                  </span>
+                  <div>
+                    <p className='text-foreground text-sm font-semibold'>
+                      {copy.name}
+                    </p>
+                    <p className='text-muted mt-0.5 text-xs leading-snug'>
+                      {copy.description}
+                    </p>
+                  </div>
+                </div>
+
+                <span
+                  className={[
+                    'mt-1 h-4 w-4 shrink-0 rounded-full border-2 transition-colors',
+                    isSelected
+                      ? 'border-accent-violet bg-accent-violet'
                       : 'border-border-subtle bg-transparent',
                   ].join(' ')}
                   aria-hidden='true'

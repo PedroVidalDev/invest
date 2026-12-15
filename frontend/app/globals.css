@@ -70,6 +70,7 @@
 
   /* Portfolio Accents */
   --color-accent-violet: #7c5cff;
+  --color-accent-cyan: #06b6d4;
 
   /* Theme-Aware Layout & Surface Tokens */
   --color-canvas: var(--theme-canvas);

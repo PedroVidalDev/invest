@@ -276,7 +276,13 @@ export const enUS: TranslationDictionary = {
           label: 'Cryptocurrencies',
           subtitle: 'Digital assets · Innovation',
         },
+        unapplied: {
+          shortLabel: 'Unapplied',
+          label: 'Unapplied Cash',
+          subtitle: 'Idle cash · Available balance for purchases',
+        },
       },
+      availableForPurchase: 'Ready to invest',
     },
     marketTable: {
       sectionAriaLabel: 'Current asset prices',
@@ -422,17 +428,51 @@ export const enUS: TranslationDictionary = {
     confirm: {
       closeAria: 'Close confirmation',
       cancelButton: 'Cancel',
-      sellTitle: 'Confirm sale',
-      sellPositionDescription:
-        'Do you want to confirm selling your entire position in {item}?',
-      sellLotDescription: 'Do you want to confirm selling this {item} lot?',
-      sellConfirmButton: 'Confirm sale',
       deleteTitle: 'Confirm deletion',
       deletePositionDescription:
         'Are you sure you want to delete {item} from your portfolio? This action cannot be undone.',
       deleteLotDescription:
         'Are you sure you want to delete this {item} lot? This action cannot be undone.',
       deleteConfirmButton: 'Confirm delete',
+    },
+    sellModal: {
+      title: 'Sell {ticker}',
+      subtitleCrypto:
+        'Enter the quantity to sell and select the target conversion currency.',
+      subtitleStock:
+        'Enter the quantity to sell. Proceeds will be credited to Unapplied Cash.',
+      closeAria: 'Close sell modal',
+      quantityLabel: 'Quantity to sell',
+      quantityPlaceholder: 'Enter quantity',
+      availableHint: 'Available: {max} {ticker}',
+      maxButton: 'Max',
+      conversionCurrencyLabel: 'Convert to currency',
+      defaultPreferenceTag: 'Default preference',
+      stockDestinationTitle: 'Destination: Unapplied Cash',
+      stockDestinationSubtitle:
+        'Stock sales are automatically credited to your idle cash balance (BRL).',
+      previewLabel: 'Estimated sale preview',
+      previewEmpty: 'Enter a valid quantity to preview the estimated value.',
+      previewCreditNote: 'Will be added to your Unapplied Cash balance.',
+      previewConversionNote: 'Equivalent to {brl} at the current quote.',
+      cancelButton: 'Cancel',
+      confirmButton: 'Confirm sale',
+      validationRequired: 'Enter a quantity greater than zero.',
+      validationExceedsMax:
+        'Quantity cannot exceed available balance ({max} {ticker}).',
+    },
+    idleCashFunding: {
+      toggleTitle: 'Use idle cash (Unapplied)',
+      availableBadge: 'Available: {amount}',
+      amountLabel: 'Amount to use from Unapplied Cash (R$)',
+      useMaxButton: 'Use max',
+      fromIdleLabel: 'From Unapplied Cash',
+      externalContributionLabel: 'External contribution',
+      remainingIdleLabel: 'Remaining Unapplied Cash',
+      noBalanceHint: 'You currently have no Unapplied Cash available.',
+      validationExceedsAvailable:
+        'Amount cannot exceed your available Unapplied Cash balance.',
+      validationExceedsTotal: 'Amount cannot exceed the total purchase amount.',
     },
     formModal: {
       closeAria: 'Close form',
@@ -535,6 +575,27 @@ export const enUS: TranslationDictionary = {
     languageSectionTitle: 'Language',
     languageSectionSubtitle:
       'Select the display language for menus, labels, and number formatting.',
+    cryptoCurrencySectionTitle: 'Default conversion currency (Crypto)',
+    cryptoCurrencySectionSubtitle:
+      'Choose the default currency to convert proceeds into when selling cryptocurrencies. Stock sales always go to Unapplied Cash (BRL).',
+    cryptoCurrencies: {
+      USDT: {
+        name: 'Tether USD',
+        description: 'Standard stablecoin for crypto exchange liquidity.',
+      },
+      BRL: {
+        name: 'Brazilian Real',
+        description: 'Direct conversion to local currency (R$).',
+      },
+      USDC: {
+        name: 'USD Coin',
+        description: 'Dollar-backed stablecoin with deep liquidity.',
+      },
+      USD: {
+        name: 'US Dollar',
+        description: 'Conversion to fiat US Dollars (US$).',
+      },
+    },
     savedLocallyHint:
       'Your preferences take effect immediately and are saved in your browser.',
   },
