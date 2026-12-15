@@ -106,7 +106,7 @@ export const VerificationCodeForm = ({
         <span className='text-foreground/90 text-xs font-medium'>
           Código de verificação
         </span>
-        <div className='grid grid-cols-6 gap-2 sm:gap-2.5'>
+        <div className='grid grid-cols-6 gap-1.5 sm:gap-2.5'>
           {digits.map((digit, index) => (
             <input
               key={index}
@@ -122,7 +122,7 @@ export const VerificationCodeForm = ({
               onKeyDown={(event) => handleKeyDown(index, event)}
               onPaste={handlePaste}
               aria-label={`Dígito ${index + 1} de ${CODE_LENGTH}`}
-              className='bg-surface-input border-border-subtle text-foreground focus:border-primary focus:ring-primary/25 h-13 w-full rounded-xl border text-center text-lg font-semibold tabular-nums transition-colors outline-none focus:ring-2'
+              className='bg-surface-input border-border-subtle text-foreground focus:border-primary focus:ring-primary/25 h-12 w-full rounded-xl border text-center text-base font-semibold tabular-nums transition-colors outline-none focus:ring-2 sm:h-13 sm:text-lg'
             />
           ))}
         </div>

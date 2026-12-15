@@ -48,7 +48,7 @@ export const TextInput = ({
             hasError ? `${inputId}-error` : hint ? `${inputId}-hint` : undefined
           }
           className={[
-            'bg-surface-input text-foreground placeholder:text-subtle h-12 w-full rounded-xl border text-sm transition-colors outline-none',
+            'bg-surface-input text-foreground placeholder:text-subtle h-12 w-full rounded-xl border text-base transition-colors outline-none sm:text-sm',
             leadingIcon ? 'pl-10' : 'pl-3.5',
             isPassword ? 'pr-11' : 'pr-3.5',
             hasError

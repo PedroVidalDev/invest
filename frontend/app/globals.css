@@ -100,15 +100,31 @@ body {
   background-color: var(--theme-canvas);
   background-image:
     radial-gradient(
-      ellipse 80% 55% at 20% 0%,
-      color-mix(in srgb, var(--color-primary) 34%, transparent),
-      transparent 70%
+      ellipse 120% 48% at 50% 0%,
+      color-mix(in srgb, var(--color-primary) 42%, transparent),
+      transparent 72%
     ),
     radial-gradient(
-      ellipse 60% 45% at 88% 100%,
-      color-mix(in srgb, var(--color-primary) 22%, transparent),
-      transparent 68%
+      ellipse 80% 40% at 50% 100%,
+      color-mix(in srgb, var(--color-primary) 18%, transparent),
+      transparent 70%
     );
+}
+
+@media (min-width: 1024px) {
+  .bg-invest-canvas {
+    background-image:
+      radial-gradient(
+        ellipse 80% 55% at 20% 0%,
+        color-mix(in srgb, var(--color-primary) 34%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        ellipse 60% 45% at 88% 100%,
+        color-mix(in srgb, var(--color-primary) 22%, transparent),
+        transparent 68%
+      );
+  }
 }
 
 .bg-invest-hero {
